@@ -21,6 +21,11 @@
     ['fichiers', 'Fichiers', '/fichiers/', '<path d="M5 2.5h6.5L15 6v11.5H5z"/><path d="M11 2.5V6h4M8 10h4M8 13h4"/>'],
     ['outbox', 'Outbox', '/outbox/', '<path d="M3 12v4a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-4"/><path d="M10 13V3M6 7l4-4 4 4"/>']
   ];
+  /* the pages of plugins that ask for a line in the menu (PLUGIN.md « menu: »), after the socle's tabs; the server
+     puts their list in front of this script (window.SM4RT_PAGES_PLUGINS), so the pont sees them too */
+  const PLUGINS = (Array.isArray(window.SM4RT_PAGES_PLUGINS) ? window.SM4RT_PAGES_PLUGINS : [])
+    .filter(p => p && /^[a-z0-9-]+$/.test(p.id) && typeof p.adresse === 'string' && p.adresse.startsWith('/plugins/'));
+  for (const p of PLUGINS) ITEMS.push([p.id, String(p.nom || p.id), p.adresse, p.icone || '<rect x="3.5" y="3.5" width="13" height="13" rx="3"/><path d="M7 10h6"/>', true]);
   window.SM4RT_MENU = ITEMS.map(i => ({ id: i[0], nom: i[1], adresse: i[2] })).concat({ id: 'reglages', nom: 'Réglages', adresse: '/reglages/' });
   const page = document.body && document.body.dataset.page;
   if (!page) return;
@@ -41,8 +46,8 @@
   nav.id = 'menu'; nav.setAttribute('aria-label', 'Menu principal');
   nav.innerHTML = `<div class="marque"><span class="logo" aria-hidden="true">${esc(initiale(store.get('agent', '')))}</span><span class="marque-texte"><b id="menu-nom">${esc(store.get('agent', '') || 'Mon AIOS')}</b><span class="menu-etat" id="menu-etat"><i></i><span>en ligne</span></span></span></div>
     <div class="menu-liste">${ITEMS.map(i => {
-      const on = i[0] === page;
-      return `<a class="rail-btn menu-lien" data-menu="${i[0]}" href="${i[2] || '/'}"${on ? ' aria-current="page"' : ''} title="${esc(i[1])}">${svg(i[3])}<span class="rail-libelle menu-libelle">${esc(i[1])}</span>${i[0] === 'outbox' ? '<span class="menu-badge" id="menu-badge" hidden></span>' : ''}</a>`;
+      const on = i[0] === page || (i[4] && location.pathname.startsWith(i[2]));
+      return `<a class="rail-btn menu-lien" data-menu="${i[0]}"${i[4] ? ' data-hors-shell="1"' : ''} href="${esc(i[2] || '/')}"${on ? ' aria-current="page"' : ''} title="${esc(i[1])}">${svg(i[3])}<span class="rail-libelle menu-libelle">${esc(i[1])}</span>${i[0] === 'outbox' ? '<span class="menu-badge" id="menu-badge" hidden></span>' : ''}</a>`;
     }).join('')}</div>
     <div class="rail-bas menu-bas">
       <a class="rail-btn menu-lien" id="menu-pont" href="/" hidden title="Revenir au pont, ton accueil">${svg('<path d="M3.5 13.5 10 4l6.5 9.5"/><path d="M2.5 16.5h15M6.5 13.5h7"/>')}<span class="rail-libelle menu-libelle">Le pont</span></a>
@@ -116,13 +121,6 @@
       pont.querySelector('.menu-libelle').textContent = p === 'pont' ? 'Le pont' : 'Accueil';
       pont.title = p === 'pont' ? 'Revenir au pont, ton accueil' : 'Revenir à ton accueil';
       pont.hidden = false;
-    }
-    /* the pages of plugins that ask for a line in the menu (PLUGIN.md « menu: »), after the socle's tabs */
-    const liste = nav.querySelector('.menu-liste');
-    for (const p of Array.isArray(d.pagesPlugins) ? d.pagesPlugins : []) {
-      if (!p || !/^[a-z0-9-]+$/.test(p.id) || liste.querySelector('[data-menu="plugin-' + p.id + '"]')) continue;
-      const on = page === p.id || location.pathname.startsWith(p.adresse);
-      liste.insertAdjacentHTML('beforeend', `<a class="rail-btn menu-lien" data-menu="plugin-${p.id}" data-hors-shell="1" href="${esc(p.adresse)}"${on ? ' aria-current="page"' : ''} title="${esc(p.nom)}">${svg(p.icone || '<rect x="3.5" y="3.5" width="13" height="13" rx="3"/><path d="M7 10h6"/>')}<span class="rail-libelle menu-libelle">${esc(p.nom)}</span></a>`);
     }
     store.set('agent', nom);
     document.getElementById('menu-nom').textContent = nom || 'Mon AIOS';

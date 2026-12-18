@@ -2795,6 +2795,8 @@ const server = http.createServer(async (req, res) => {
     if (p2 === '/local/orbite/arbre' && !post) { try { return sendJson(res, orbiteArbre()); } catch (e) { return sendJson(res, { error: e.message }, e.status || 500); } }
     if (p2 === '/local/orbite/fichier' && !post) { try { return sendJson(res, orbiteFichier(u.searchParams.get('chemin'))); } catch (e) { return sendJson(res, { error: e.message }, e.status || 500); } }
     if (p2 === '/local/disque' && !post) { try { return sendJson(res, disqueNiveau(u.searchParams.get('chemin') || '', u.searchParams.get('fichiers') === '1', u.searchParams.get('par') || '')); } catch (e) { return sendJson(res, { error: e.message }, e.status || 500); } }
+    /* AIOS: the menu knows the plugins' pages from the start (the pont builds its walls from it at load) */
+    if (p2 === '/assets/menu.js') return sendScript(res, 'window.SM4RT_PAGES_PLUGINS=' + JSON.stringify(pagesPlugins()) + ';\n' + fs.readFileSync(path.join(KIT, 'assets', 'menu.js'), 'utf8'));
     if (p2 === '/data/accueil.js') return sendScript(res, 'window.SM4RT_ACCUEIL=' + JSON.stringify(ACCUEIL) + ';');
     if (p2 === '/data/snapshot.js') return sendScript(res, 'window.COPY_DATA=' + JSON.stringify(routinesLib.calendarData(routineSources.allRoutines())) + ';');
     if (p2 === '/data/arms-usage.js') { const f = path.join(DATA, 'arms-usage.js'); return fs.existsSync(f) ? serveFile(req, res, f) : sendScript(res, 'window.ARMS_USAGE=null;'); }
