@@ -1,0 +1,48 @@
+/* SM4RT Outbox: what is proper to the outbox page. The look (variables, night and day, colours) and the shared
+   pieces (buttons, Apparence, toast) live in ../assets/theme.css, shared with the Projets and Skills pages. */
+
+.barre{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.barre-d{display:flex;gap:4px;align-items:center}
+.fil-ariane{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+#ici{color:var(--texte-doux)}
+#reglages{left:auto;right:24px;top:56px;bottom:auto}
+.tete{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 24px}
+.tete-g{display:flex;flex-direction:column;gap:10px;min-width:0}
+.tete h1{margin:0;font:600 40px/1.05 var(--police-titre);letter-spacing:-.03em}
+.tete p{margin:0;font-size:15px;color:var(--texte-doux)}
+code{font:12.5px var(--mono);padding:1px 5px;border-radius:4px;background:var(--code-fond)}
+#vide{margin:8vh auto;max-width:520px;text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center;color:var(--texte-doux)}
+#vide h2{margin:0;font:600 26px var(--police-titre);color:var(--texte)}
+#vide p{margin:0}
+
+/* what waits: one line a file, newest first */
+.liste{list-style:none;margin:0;padding:6px;display:flex;flex-direction:column}
+.item{display:flex;align-items:center;gap:14px;padding:12px 10px;border-top:1px solid var(--bord)}
+.item:first-child{border-top:0}
+.ico{flex:0 0 42px;height:42px;display:grid;place-items:center;border-radius:10px;background:var(--surface-2);font:600 10px var(--mono);letter-spacing:.06em;color:var(--accent)}
+.ico.pdf{color:var(--danger)}.ico.image{color:var(--agent)}.ico.video,.ico.son{color:var(--attention)}.ico.page{color:var(--attention)}.ico.tableur{color:var(--ok)}
+.textes{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.l1{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;min-width:0}
+.titre{font:600 15px var(--police-titre);overflow-wrap:anywhere}
+.type{padding:1px 7px;border-radius:4px;border:1px solid var(--bord-fort);font:500 9px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--texte-doux)}
+.projet{padding:1px 7px;border-radius:4px;border:1px solid var(--accent-bord);background:var(--accent-doux);font:500 11px var(--police);color:var(--accent)}
+.projet:hover{filter:brightness(1.1)}
+.resume{font-size:13px;color:var(--texte-doux);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ou{font:400 11px var(--mono);color:var(--texte-pale);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ou span{opacity:.75}
+.quand{flex:0 0 auto;font:400 11px var(--mono);color:var(--texte-pale);white-space:nowrap}
+.quand.vieux{color:var(--attention)}
+.gestes{flex:0 0 auto;display:flex;align-items:center;gap:6px}
+.valider{min-height:32px;padding:0 12px;border-radius:var(--rayon-petit);border:1px solid rgba(var(--ok-rgb),.5);background:var(--ok-doux);color:var(--ok);font:600 12px var(--police);white-space:nowrap}
+.valider:hover{filter:brightness(1.1)}
+.questions{align-self:flex-start;display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;border:1px dashed var(--bord-fort);color:var(--texte-doux);font-size:13px;background:transparent;text-align:left}
+.questions b{font:600 13px var(--mono);color:var(--attention)}
+.questions .fleche{color:var(--accent)}
+.questions:hover{border-color:var(--accent-bord)}
+
+@media (max-width:760px){
+  .tete h1{font-size:32px}
+  .item{flex-wrap:wrap}
+  .quand{order:3}
+  .gestes{flex-basis:100%;justify-content:flex-end}
+}

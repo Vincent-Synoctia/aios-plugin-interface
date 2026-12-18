@@ -1,0 +1,15 @@
+{
+  "_note": "Un exemple. Ton agent écrit le vrai fichier dans snapshots/routines.json (ROUTINES.md). Les lignes avec cron suivent le format cron à 5 champs ; les lignes avec days et times donnent l’heure sur 24 h. status : active, paused ou ondemand.",
+  "timezone": "",
+  "sources": [
+    { "key": "agent", "label": "MON AGENT" },
+    { "key": "server", "label": "SERVEUR MAISON" }
+  ],
+  "routines": [
+    { "id": "morning-digest", "name": "Résumé du matin", "source": "agent", "cron": "0 7 * * *", "desc": "Résume mes e-mails et mon agenda en une note" },
+    { "id": "backup-sweep", "name": "Sauvegarde", "source": "server", "days": ["mon", "wed", "fri"], "times": ["18:30"], "desc": "Copie le workspace vers le stockage de sauvegarde" },
+    { "id": "monthly-report", "name": "Rapport mensuel", "source": "agent", "cron": "0 8 1 * *", "desc": "Se lance le 1er du mois" },
+    { "id": "inbox-check", "name": "Contrôle des e-mails", "source": "agent", "cron": "0 9-17 * * 1-5", "desc": "Toutes les heures pendant la journée de travail" },
+    { "id": "weekly-review", "name": "Revue de la semaine", "source": "agent", "status": "ondemand", "desc": "Se lance quand je le demande" }
+  ]
+}

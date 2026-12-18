@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="fr" data-mode="nuit" data-couleur="turquoise"><head><meta charset="utf-8"><script src="../assets/token.js"></script><script src="../assets/coller.js"></script><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; connect-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; frame-src 'self'; form-action 'none'; object-src 'none'; base-uri 'none'"><title>SM4RT Bureau</title><link rel="icon" href="../assets/sm4rt-hex.svg"><script src="../assets/apparence.js"></script><link rel="stylesheet" href="../assets/theme.css"><link rel="stylesheet" href="bureau.css"></head>
+<body data-page="bureau">
+<script src="../assets/menu.js"></script><script src="../assets/calque.js"></script>
+<main id="main">
+ <div class="colonne">
+  <nav class="fil-ariane etiquette" aria-label="Où tu es"><span>Bureau</span><span aria-hidden="true">/</span><span id="ici">aujourd’hui</span></nav>
+  <header class="tete"><h1 id="titre">Bureau</h1><p id="sous">Chargement…</p></header>
+
+  <!-- 1. Ce qui demande une action : les fiches de l'Outbox, les questions, les commentaires, les routines qui attendent -->
+  <section id="agir" class="temps agir panneau trait" aria-labelledby="agir-titre">
+   <div class="temps-tete"><h2 id="agir-titre"><span class="num">01</span>À toi de jouer<b id="agir-n" class="compte" hidden></b></h2><a class="btn discret petit" href="/outbox/">Toute l’Outbox</a></div>
+   <ul id="cartes" class="cartes" aria-label="Les fichiers à valider"></ul>
+   <p id="cartes-plus" class="plus" hidden></p>
+   <ul id="appels" class="appels" aria-label="Ce qui attend ta réponse"></ul>
+   <p id="agir-vide" class="calme" hidden><span class="coche" aria-hidden="true">✓</span>Rien ne t’attend. Ce qui doit sortir arrive ici, avec son bouton « Valider ».</p>
+  </section>
+
+  <!-- 2. Le travail en cours -->
+  <section id="projets" class="temps" aria-labelledby="projets-titre">
+   <div class="temps-tete"><h2 id="projets-titre"><span class="num">02</span>Tes projets<b id="projets-n" class="compte doux" hidden></b></h2><a class="btn discret petit" href="/projets/">Tous les projets</a></div>
+   <ul id="projets-liste" class="lignes"></ul><p id="projets-pause" class="aide" hidden></p>
+  </section>
+  <section id="encours" class="temps" aria-labelledby="encours-titre">
+   <div class="temps-tete"><h2 id="encours-titre"><span class="num">03</span>En chantier<b id="encours-n" class="compte doux" hidden></b></h2><span class="aide" id="encours-aide"></span></div>
+   <div id="encours-liste"></div><button type="button" class="btn discret petit" id="encours-tout" hidden></button>
+  </section>
+
+  <!-- 3. Ce qui s'est fait : le fil, avec la santé de l'AIOS -->
+  <section id="fait" class="temps" aria-labelledby="fait-titre">
+   <div class="temps-tete"><h2 id="fait-titre"><span class="num">04</span>Ce qui s’est fait</h2>
+    <div class="seg" id="periode" role="group" aria-label="Période"><button type="button" data-h="24">24 h</button><button type="button" data-h="72">3 jours</button><button type="button" data-h="168">7 jours</button></div>
+   </div>
+   <p id="sante" class="sante" hidden></p>
+   <div class="genres" id="genre" role="group" aria-label="Ce qu’on montre">
+    <button type="button" data-g="">Tout <b id="n-tout"></b></button>
+    <button type="button" data-g="manuel"><i class="pt manuel"></i>Avec toi <b id="n-manuel"></b></button>
+    <button type="button" data-g="auto"><i class="pt auto"></i>Automatique <b id="n-auto"></b></button>
+    <button type="button" data-g="ok"><i class="pt ok"></i>Routine <b id="n-ok"></b></button>
+    <button type="button" data-g="plante"><i class="pt plante"></i>Planté <b id="n-plante"></b></button>
+   </div>
+   <div id="fil" aria-live="polite"><p class="vide">Lecture du fil…</p></div>
+   <button type="button" class="btn discret petit" id="fil-plus" hidden></button>
+  </section>
+
+  <!-- 4. Pour lire à part : le point de la nuit et les points ouverts -->
+  <details id="point" class="pli panneau"><summary><span class="pli-titre" id="point-titre">Le point du jour</span><span class="aide" id="avis"></span></summary><div class="pli-corps"><div id="point-corps" class="md"></div><button type="button" class="btn discret petit" id="point-ouvrir" hidden>Ouvrir le fichier</button></div></details>
+  <details id="ouverts" class="pli panneau"><summary><span class="pli-titre" id="ouverts-titre">Points ouverts</span><span class="aide" id="ouverts-aide"></span></summary><div class="pli-corps"><div id="ouverts-corps" class="md"></div><button type="button" class="btn discret petit" id="ouverts-ouvrir" hidden>Ouvrir le fichier</button></div></details>
+ </div>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../brain/vendor/marked.min.js"></script><script src="app.js"></script>
+</body></html>

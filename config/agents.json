@@ -1,0 +1,4 @@
+{
+  "_note": "Facultatif. Un agent sur une autre machine qui voit tes dossiers synchronisés prend kind 'vps' et access 'synced' (sa portée se compte à partir de sharedPrefixes dans workspace.json). Un agent d’appoint avec des skills et des notes fixes prend des listes 'skills' et 'memory' d’ids de nœuds.",
+  "agents": []
+}

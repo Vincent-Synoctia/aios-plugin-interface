@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="fr" data-mode="nuit" data-couleur="turquoise"><head><meta charset="utf-8"><script src="../assets/token.js"></script><script src="../assets/coller.js"></script><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; connect-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; frame-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none'"><title>SM4RT Réglages</title><link rel="icon" href="../assets/sm4rt-hex.svg"><script src="../assets/apparence.js"></script><link rel="stylesheet" href="../assets/theme.css"><link rel="stylesheet" href="reglages.css"></head>
+<body data-page="reglages">
+<script src="../assets/menu.js"></script>
+<main id="main">
+ <nav class="fil-ariane etiquette" aria-label="Où tu es"><span>Réglages</span><span aria-hidden="true">/</span><span id="ici"></span></nav>
+ <header class="tete"><h1>Réglages</h1><p>Ce que ton AIOS sait de ton travail : tes domaines, tes types et leurs statuts, les champs d’un en-tête, les familles de skills, et l’affichage. Tout s’écrit dans <code>systeme/metadonnees.md</code>, section « Ce workspace » ; le socle se lit, il ne change pas.</p></header>
+ <div id="onglets" class="seg onglets" role="tablist" aria-label="Les réglages"></div>
+ <div id="avis" class="avis" role="status" hidden></div>
+ <div class="corps">
+  <section id="contenu" aria-live="polite"></section>
+  <aside id="attente" class="panneau trait" aria-label="Ce qui va s’écrire"></aside>
+ </div>
+</main>
+<div id="voile" hidden><div id="confirme" class="panneau trait" role="alertdialog" aria-modal="true" aria-labelledby="c-titre" aria-describedby="c-texte"><h2 id="c-titre"></h2><p id="c-texte"></p><div id="c-choix" role="radiogroup"></div><div class="c-btns"><button type="button" class="btn" id="c-non">Annuler</button><button type="button" class="btn danger" id="c-oui">Supprimer</button></div></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body></html>

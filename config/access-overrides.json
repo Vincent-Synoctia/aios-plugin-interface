@@ -1,0 +1,4 @@
+{
+  "_note": "Facultatif. Choisis qui peut atteindre un dossier : { \"prefix\": \"notes/private/\", \"access\": \"local\" }. access vaut local (cet ordinateur seulement), remote (un agent distant seulement) ou both (les deux).",
+  "overrides": []
+}

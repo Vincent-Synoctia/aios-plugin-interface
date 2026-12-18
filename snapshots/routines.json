@@ -1,0 +1,60 @@
+{
+  "_note": "Généré par systeme/scripts/index.py depuis systeme/routines.md : ne pas modifier à la main.",
+  "timezone": "",
+  "sources": [
+    {
+      "key": "planificateur",
+      "label": "PLANIFICATEUR"
+    }
+  ],
+  "routines": [
+    {
+      "id": "rangement",
+      "name": "Rangement de nuit",
+      "source": "planificateur",
+      "desc": "chaque nuit, 2 h · skill rangement · active : le point du jour",
+      "status": "paused",
+      "cron": "0 2 * * *"
+    },
+    {
+      "id": "validation-de-nuit",
+      "name": "Validation de nuit",
+      "source": "planificateur",
+      "desc": "chaque nuit, 1 h · sans IA · directe, passive : valide seul ce qui attend dans l'Outbox depuis plus de 3 jours (statut de fin ; la fiche ne bouge pas, et un fichier qui attendait dans `outbox/` rejoint sa fiche), marqué « nuit, non lu » dans `outbox/ranges.md` et dans le journal",
+      "status": "paused",
+      "cron": "0 1 * * *"
+    },
+    {
+      "id": "points-ouverts",
+      "name": "Points ouverts",
+      "source": "planificateur",
+      "desc": "chaque nuit, 1 h 30 · sans IA · directe, passive : regroupe dans `systeme/bureau/points-ouverts.md` la prochaine étape de chaque projet, les points de reprise des derniers bilans et les alertes du vérificateur présentes depuis 3 jours ; l'agent les passe en revue en session",
+      "status": "paused",
+      "cron": "30 1 * * *"
+    },
+    {
+      "id": "sauvegarde-de-nuit",
+      "name": "Sauvegarde de nuit",
+      "source": "planificateur",
+      "desc": "chaque nuit, 3 h · sans IA · directe, passive : sur l'ordinateur, jamais sur un serveur ; enregistre le travail du jour, récupère ce que tes autres machines ont envoyé, refait les fichiers générés, puis envoie vers prive",
+      "status": "paused",
+      "cron": "0 3 * * *"
+    },
+    {
+      "id": "synchro-serveur",
+      "name": "Synchro serveur",
+      "source": "planificateur",
+      "desc": "chaque nuit, 4 h 20 · sans IA · directe, passive : sur un serveur seulement, après la sauvegarde de l'ordinateur ; récupère GitHub sans fusion ; si une fiche non enregistrée ou un enregistrement pas encore envoyé bloque, ne touche à rien et sort en échec",
+      "status": "ondemand",
+      "cron": "20 4 * * *"
+    },
+    {
+      "id": "alerte-des-routines",
+      "name": "Alerte des routines",
+      "source": "planificateur",
+      "desc": "chaque jour, 8 h 15 · sans IA · directe, passive : signale une routine « en place » dont le dernier passage a échoué (code différent de 0) ou qui n'a pas tourné alors que son cron le prévoyait (`journal/routines.jsonl`) ; notification sur Mac et ligne dans `journal/log.md`, que le point du jour reprend ; rien quand tout va bien. Un même problème n'est signalé qu'une fois, puis de nouveau après 3 jours",
+      "status": "paused",
+      "cron": "15 8 * * *"
+    }
+  ]
+}

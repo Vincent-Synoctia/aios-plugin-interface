@@ -1,0 +1,161 @@
+/* SM4RT theme, shared by the Projets and Skills pages: the look lives in the variables below. Night and day are two sets of values, each colour
+   (turquoise, braise, glacier, violet) a few more; everything else is computed from them. To dress your AIOS,
+   change these values, not the rules further down. */
+@font-face{font-family:"Space Grotesk";src:url('polices/space-grotesk.woff2') format('woff2');font-weight:300 700;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url('polices/jetbrains-mono.woff2') format('woff2');font-weight:400 600;font-display:swap}
+@font-face{font-family:Outfit;src:url('outfit.woff2') format('woff2');font-weight:100 900;font-display:swap}
+
+:root{
+  --police:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --police-titre:"Space Grotesk",var(--police);
+  --mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,monospace;
+  --rayon:14px;--rayon-petit:8px;--rail:248px;
+  /* night */
+  --fond:#060A0B;--panneau-haut:rgba(255,255,255,.042);--panneau-bas:rgba(255,255,255,.014);--surface-2:rgba(255,255,255,.05);--noeud:#091314;--rail-fond:rgba(5,9,10,.86);--code-fond:rgba(0,0,0,.32);
+  --texte:#E6F1EF;--texte-doux:#9DB0AC;--texte-pale:#82968F;
+  --ombre:0 12px 32px rgba(0,0,0,.35);
+  --ok:#4ADE80;--ok-rgb:74,222,128;--attention:#FBBF24;--attention-rgb:251,191,36;--agent:#B69CFF;--danger:#F87171;
+  --grille:.035;--halo:.12;
+  color-scheme:dark;
+}
+:root,[data-couleur]{
+  --accent-doux:rgba(var(--accent-rgb),.11);--accent-bord:rgba(var(--accent-rgb),.45);
+  --lueur:0 0 22px rgba(var(--accent-rgb),.35);--lueur-douce:0 0 40px rgba(var(--accent-rgb),.12);
+  --bord:rgba(var(--ligne-rgb),.13);--bord-fort:rgba(var(--ligne-rgb),.27);
+  --ok-doux:rgba(var(--ok-rgb),.12);--attention-doux:rgba(var(--attention-rgb),.12);
+  --decor:radial-gradient(1100px 520px at 78% -8%,rgba(var(--accent-rgb),var(--halo)),transparent 62%),
+    linear-gradient(rgba(var(--ligne-rgb),var(--grille)) 1px,transparent 1px) 0 0/44px 44px,
+    linear-gradient(90deg,rgba(var(--ligne-rgb),var(--grille)) 1px,transparent 1px) 0 0/44px 44px,var(--fond);
+}
+[data-couleur="turquoise"]{--accent:#2EE6C9;--accent-rgb:46,230,201;--accent-2:#67E8F9;--accent-texte:#02201B;--ligne-rgb:148,226,213}
+[data-couleur="braise"]{--accent:#FF7A45;--accent-rgb:255,122,69;--accent-2:#FFB347;--accent-texte:#2A0E02;--ligne-rgb:255,196,170;--attention:#FDE047;--attention-rgb:253,224,71}
+[data-couleur="glacier"]{--accent:#4DA8FF;--accent-rgb:77,168,255;--accent-2:#8BD3FF;--accent-texte:#021326;--ligne-rgb:165,200,240}
+[data-couleur="violet"]{--accent:#A594FF;--accent-rgb:165,148,255;--accent-2:#E0A8FF;--accent-texte:#140A3A;--ligne-rgb:195,185,255;--agent:#F472B6}
+/* day */
+/* the font, chosen in Réglages > Affichage: systeme (the computer's own, the default), space or outfit */
+[data-police="space"]{--police:"Space Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--police-titre:"Space Grotesk",system-ui,sans-serif}
+[data-police="outfit"]{--police:Outfit,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--police-titre:Outfit,system-ui,sans-serif}
+
+[data-mode="jour"]{
+  --fond:#F3F6F5;--panneau-haut:#FFFFFF;--panneau-bas:#FFFFFF;--surface-2:rgba(16,40,36,.05);--noeud:#FFFFFF;--rail-fond:#FFFFFF;--code-fond:rgba(16,40,36,.05);
+  --texte:#0E1716;--texte-doux:#45544F;--texte-pale:#5E6E68;
+  --ombre:0 1px 2px rgba(16,40,36,.05),0 8px 24px rgba(16,40,36,.07);
+  --ok:#15803D;--ok-rgb:21,128,61;--attention:#B45309;--attention-rgb:180,83,9;--agent:#7C3AED;--danger:#DC2626;
+  --ligne-rgb:20,60,55;--grille:.05;--halo:.10;--accent-texte:#FFFFFF;
+  color-scheme:light;
+}
+[data-mode="jour"][data-couleur="turquoise"]{--accent:#0B8F7C;--accent-rgb:11,143,124;--accent-2:#0E7490}
+[data-mode="jour"][data-couleur="braise"]{--accent:#D4521B;--accent-rgb:212,82,27;--accent-2:#B45309;--attention:#A16207;--attention-rgb:161,98,7}
+[data-mode="jour"][data-couleur="glacier"]{--accent:#1D6FD0;--accent-rgb:29,111,208;--accent-2:#0369A1}
+[data-mode="jour"][data-couleur="violet"]{--accent:#6248E0;--accent-rgb:98,72,224;--accent-2:#9333EA;--agent:#BE185D}
+
+/* ---------------------------- base ---------------------------- */
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--decor);background-attachment:fixed;color:var(--texte);font:15px/1.5 var(--police);-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+[hidden]{display:none!important}
+.mono{font-family:var(--mono)}
+.etiquette{font:500 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--texte-pale)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.panneau{position:relative;border-radius:var(--rayon);background:linear-gradient(180deg,var(--panneau-haut),var(--panneau-bas));border:1px solid var(--bord);box-shadow:var(--ombre)}
+.panneau.trait::before{content:"";position:absolute;top:-1px;left:22px;width:36px;height:2px;border-radius:2px;background:var(--accent);box-shadow:var(--lueur)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 14px;border-radius:var(--rayon-petit);border:1px solid var(--bord-fort);background:transparent;color:var(--texte);font:500 13px var(--police);white-space:nowrap}
+.btn:hover{border-color:var(--accent-bord)}
+.btn.primaire{border:0;background:var(--accent);color:var(--accent-texte);font-weight:600;box-shadow:var(--lueur)}
+.btn.primaire:hover{filter:brightness(1.08)}
+.btn.discret{border-color:transparent;color:var(--texte-doux)}
+.btn.discret:hover{color:var(--texte);border-color:var(--bord)}
+.btn.petit{min-height:32px;padding:0 10px;font-size:12px}
+.btn.mono-btn{font:500 10px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent);border-color:var(--accent-bord)}
+.pastille{display:inline-flex;align-items:center;gap:7px;padding:3px 9px;border-radius:6px;border:1px solid var(--bord-fort);font:500 10px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--texte-doux);white-space:nowrap}
+.pastille .point{width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor}
+.pastille.ok{color:var(--ok);border-color:rgba(var(--ok-rgb),.35);background:var(--ok-doux)}
+.pastille.attention{color:var(--attention);border-color:rgba(var(--attention-rgb),.35);background:var(--attention-doux)}
+.pastille.accent{color:var(--accent);border-color:var(--accent-bord);background:var(--accent-doux)}
+.pastille.danger{color:var(--danger);border-color:currentColor}
+input[type=checkbox]{width:17px;height:17px;margin:0;accent-color:var(--accent);flex:0 0 auto;cursor:pointer}
+.champ{min-height:38px;padding:0 12px;border-radius:var(--rayon-petit);border:1px solid var(--bord-fort);background:var(--code-fond);color:var(--texte);outline:0}
+.champ:focus{border-color:var(--accent)}
+.ajout{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 6px 0 12px;border-radius:var(--rayon-petit);border:1px dashed var(--bord-fort)}
+.ajout:focus-within{border-color:var(--accent);border-style:solid}
+.ajout span{font:500 14px var(--mono);color:var(--accent)}
+.ajout input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--texte);font:13px var(--police)}
+.ajout input::placeholder,.champ::placeholder{color:var(--texte-pale)}
+
+/* ---------------------------- the frame ---------------------------- */
+#app{display:flex;min-height:100vh}
+#rail{flex:0 0 var(--rail);width:var(--rail);display:flex;flex-direction:column;gap:18px;padding:18px 12px;background:var(--rail-fond);border-right:1px solid var(--bord);position:sticky;top:0;height:100vh;overflow:hidden;transition:flex-basis .18s,width .18s}
+body.replie #rail{--rail:72px}
+.marque{display:flex;align-items:center;gap:12px;padding:0 6px;min-height:40px}
+.logo{flex:0 0 36px;display:grid;place-items:center;width:36px;height:36px;border-radius:10px;border:1px solid var(--accent);color:var(--accent);box-shadow:var(--lueur),inset 0 0 14px rgba(var(--accent-rgb),.25);font:600 16px var(--police-titre)}
+.marque-texte{display:flex;flex-direction:column;gap:2px;white-space:nowrap;overflow:hidden}
+.marque-texte b{font:500 12px var(--mono);letter-spacing:.14em;text-transform:uppercase}
+.marque-texte a{font:400 11px var(--police);color:var(--texte-pale)}
+body.replie #rail .marque-texte,body.replie #rail .rail-libelle{display:none}
+.rail-bas{display:flex;flex-direction:column;gap:2px;padding-top:12px;border-top:1px solid var(--bord)}
+.rail-btn{display:flex;align-items:center;gap:12px;min-height:40px;padding:0 12px;border:0;border-radius:var(--rayon-petit);background:transparent;color:var(--texte-doux);font:400 13px var(--police);white-space:nowrap}
+.rail-btn:hover{background:var(--surface-2);color:var(--texte)}
+.rail-btn svg{flex:0 0 20px}
+#reglages{position:fixed;left:12px;bottom:110px;z-index:30;width:248px;padding:16px;display:flex;flex-direction:column;gap:14px;background:var(--noeud)}
+body.replie #reglages{left:12px}
+.seg{display:flex;padding:3px;border-radius:var(--rayon-petit);border:1px solid var(--bord);gap:2px}
+.seg button{flex:1;min-height:32px;padding:0 10px;border:0;border-radius:6px;background:transparent;color:var(--texte-doux);font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--accent-doux);color:var(--accent)}
+.teintes{display:flex;gap:10px;align-items:center}
+.teinte{width:26px;height:26px;padding:0;border-radius:50%;border:2px solid transparent;box-shadow:inset 0 0 0 2px var(--fond)}
+.teinte[aria-pressed=true]{border-color:var(--texte)}
+
+#main{flex:1;min-width:0;padding:24px 32px 64px;display:flex;flex-direction:column;gap:20px}
+
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);z-index:50;padding:10px 16px;border-radius:10px;background:var(--noeud);border:1px solid var(--accent-bord);color:var(--texte);font-size:13px;box-shadow:var(--ombre);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:calc(100% - 32px)}
+#toast.on{opacity:1;transform:translateX(-50%)}
+#toast.mal{border-color:var(--danger)}
+
+@media (max-width:760px){
+  #app{flex-direction:column}
+  #rail{position:static;height:auto;width:auto;flex:none;border-right:0;border-bottom:1px solid var(--bord)}
+  body.replie #rail{--rail:auto}
+  #main{padding:18px 16px 48px}
+  #reglages{left:16px;right:16px;width:auto;bottom:16px}
+}
+/* ---------------------------- the main menu (assets/menu.js) ----------------------------
+   On the left of every page of the socle. It folds to a narrow rail (body.menu-replie); the pages' own
+   Apparence button gives way to its Réglages, and the Apparence panel opens beside it. */
+body.avec-menu{display:flex;min-height:100vh;--menu-larg:232px}
+body.avec-menu.menu-replie{--menu-larg:72px}
+body.avec-menu>#main,body.avec-menu>#app{flex:1 1 0;min-width:0}
+#menu{flex:0 0 var(--menu-larg);width:var(--menu-larg);position:sticky;top:0;align-self:flex-start;height:100vh;z-index:20;display:flex;flex-direction:column;gap:22px;padding:18px 12px;background:var(--rail-fond);border-right:1px solid var(--bord);overflow:hidden;transition:flex-basis .18s,width .18s}
+#menu .marque-texte a{display:none}
+.menu-etat{display:flex;align-items:center;gap:6px;font:400 10px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--texte-pale)}
+.menu-etat i{width:6px;height:6px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.menu-etat.hors i{background:var(--attention);box-shadow:0 0 8px var(--attention)}
+.menu-liste{display:flex;flex-direction:column;gap:2px}
+#menu .rail-btn{position:relative;text-decoration:none;width:100%}
+#menu .rail-btn:hover{text-decoration:none}
+#menu .rail-btn[aria-current=page]{background:var(--accent-doux);color:var(--accent);font-weight:500;box-shadow:inset 2px 0 0 var(--accent)}
+.menu-bas{margin-top:auto}
+.menu-badge{margin-left:auto;font:500 10px var(--mono);padding:2px 7px;border-radius:4px;background:var(--accent);color:var(--accent-texte);box-shadow:var(--lueur)}
+body.menu-replie .menu-badge{position:absolute;top:4px;right:4px;margin:0;padding:1px 4px;font-size:9px}
+body.menu-replie #menu .marque-texte,body.menu-replie #menu .rail-libelle{display:none}
+body.menu-replie #menu .rail-btn{justify-content:center;padding:0}
+/* the pages' own Apparence button gives way to Réglages, and its panel opens beside the menu */
+body.avec-menu #btn-reglages{display:none}
+body.avec-menu #rail .logo{display:none}
+body.avec-menu #reglages{left:calc(var(--menu-larg) + 12px);right:auto;top:auto;bottom:16px;width:248px}
+@media (max-width:760px){
+  body.avec-menu{flex-direction:column}
+  body.avec-menu>#main,body.avec-menu>#app{flex:1 1 auto;width:100%}
+  #menu{position:static;align-self:stretch;width:auto;height:auto;flex:none;flex-direction:row;align-items:center;gap:6px;padding:8px 10px;border-right:0;border-bottom:1px solid var(--bord);overflow-x:auto}
+  #menu .marque,#menu #menu-replier{display:none}
+  .menu-liste{flex-direction:row;gap:2px}
+  .menu-bas{margin:0 0 0 auto;padding:0;border:0;flex-direction:row}
+  #menu .rail-btn{width:auto;flex:0 0 auto;padding:0 10px;min-width:40px;justify-content:center}
+  #menu .rail-libelle{display:none}
+  .menu-badge{position:absolute;top:2px;right:2px;margin:0;padding:1px 4px;font-size:9px}
+  body.avec-menu #reglages{left:16px;right:16px;width:auto}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

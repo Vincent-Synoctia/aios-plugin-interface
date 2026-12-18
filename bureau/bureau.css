@@ -1,0 +1,147 @@
+/* SM4RT Bureau: what is proper to the Bureau page. The look (variables, night and day, colours, police) and the shared
+   pieces (buttons, panels, the segmented choice, the toast) live in ../assets/theme.css.
+   One column, read from top to bottom: what asks for an action (a panel, the accent), then the work under way, then
+   what was done (no panel: a quiet timeline), then the two folded readings. */
+
+.colonne{width:100%;max-width:880px;margin:0 auto;display:flex;flex-direction:column;gap:30px}
+.fil-ariane{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:-18px}
+#ici{color:var(--texte-doux)}
+.tete{display:flex;flex-direction:column;gap:8px}
+.tete h1{margin:0;font:600 40px/1.05 var(--police-titre);letter-spacing:-.03em}
+.tete p{margin:0;font-size:15px;color:var(--texte-doux)}
+
+/* each part: a numbered title on a hairline */
+.temps{display:flex;flex-direction:column;gap:10px}
+.temps-tete{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding-bottom:10px;border-bottom:1px solid var(--bord)}
+.temps-tete h2{display:flex;align-items:center;gap:12px;margin:0;font:600 20px var(--police-titre);letter-spacing:-.01em}
+.num{font:500 11px var(--mono);letter-spacing:.12em;color:var(--texte-pale)}
+.compte{min-width:24px;height:24px;padding:0 8px;display:inline-grid;place-items:center;border-radius:9999px;background:var(--accent);color:var(--accent-texte);font:600 12px var(--mono)}
+.compte.doux{background:var(--surface-2);color:var(--texte-doux)}
+.aide{margin:0;font-size:13px;color:var(--texte-doux)}
+.vide{margin:6px 0 0;color:var(--texte-doux);font-size:14px}
+.fleche{color:var(--accent)}
+.puce{font:500 10px var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:2px 7px;border-radius:9999px;border:1px solid var(--bord);color:var(--texte-doux);background:none;white-space:nowrap}
+.puce.projet{border-color:var(--accent-bord);color:var(--accent);text-transform:none;letter-spacing:0;font:500 12px var(--police);cursor:pointer}
+.puce.projet:hover{background:var(--accent-doux)}
+
+/* ---------- 1. À toi de jouer: the strongest part ---------- */
+.agir{padding:22px 24px 20px;gap:14px}
+.agir .temps-tete{border-bottom:0;padding-bottom:0}
+.agir .num{color:var(--accent)}
+.agir.au-calme .num{color:var(--texte-pale)}
+.cartes,.appels{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.cartes:empty,.appels:empty{display:none}
+.carte{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:6px 16px;align-items:center;padding:14px 16px;border-radius:12px;background:var(--surface-2);border:1px solid var(--bord);transition:opacity .3s,transform .3s,border-color .15s}
+.carte:hover{border-color:var(--accent-bord)}
+.carte.part{opacity:0;transform:translateX(24px)}
+.ico{width:44px;height:44px;display:grid;place-items:center;border-radius:10px;background:var(--fond);border:1px solid var(--bord);font:600 10px var(--mono);letter-spacing:.06em;color:var(--accent)}
+.ico.pdf{color:var(--danger)}.ico.image{color:var(--agent)}.ico.video,.ico.son,.ico.page{color:var(--attention)}.ico.tableur{color:var(--ok)}
+.carte-corps{min-width:0;display:flex;flex-direction:column;gap:4px}
+.carte-titre{padding:0;border:0;background:none;text-align:left;font:600 16px/1.3 var(--police-titre);color:var(--texte);overflow-wrap:anywhere}
+.carte-titre:hover{color:var(--accent)}
+.carte-resume{margin:0;font-size:13.5px;line-height:1.45;color:var(--texte-doux);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.carte-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:2px}
+.quand{font:500 11px var(--mono);color:var(--texte-pale);white-space:nowrap}
+.quand.vieux{color:var(--attention)}
+.gestes{display:flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.valider{min-height:36px;margin-left:6px;padding:0 16px;border-radius:var(--rayon-petit);border:0;background:var(--accent);color:var(--accent-texte);font:600 13px var(--police);white-space:nowrap;box-shadow:var(--lueur-douce)}
+.valider:hover{filter:brightness(1.08);box-shadow:var(--lueur)}
+.valider[disabled]{opacity:.6;cursor:default}
+.plus{margin:-2px 0 0;font-size:13px}
+.appel{width:100%;display:flex;align-items:center;gap:14px;padding:11px 16px;border-radius:12px;border:1px dashed var(--bord-fort);background:transparent;color:var(--texte);text-align:left;font:inherit;font-size:14px}
+.appel:hover{border-color:var(--accent-bord);background:var(--accent-doux)}
+.appel b{min-width:26px;font:600 18px var(--mono);color:var(--attention);text-align:right}
+.appel span{flex:1;min-width:0}
+.appel .fleche{flex:0 0 auto}
+.appel small{display:block;font-size:12.5px;color:var(--texte-doux)}
+.calme{margin:0;display:flex;align-items:center;gap:12px;font-size:14px;color:var(--texte-doux)}
+.coche{width:28px;height:28px;flex:0 0 28px;display:grid;place-items:center;border-radius:50%;background:var(--ok-doux);color:var(--ok);font-weight:700}
+
+/* ---------- 2. The work under way ---------- */
+.lignes{list-style:none;margin:0;padding:0}
+.ligne{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:11px 0;border-top:1px solid var(--bord)}
+.ligne:first-child{border-top:0}
+.ligne .titre{color:var(--texte);cursor:pointer;border:0;background:none;padding:0;font:600 14.5px var(--police);text-align:left}
+.ligne .titre:hover{color:var(--accent)}
+.ligne .sous{flex-basis:100%;font-size:13px;color:var(--texte-doux)}
+.ligne .quand{margin-left:auto}
+.ouvrir-fichier{font:500 12px var(--police);color:var(--accent);background:none;border:0;padding:0;cursor:pointer;border-bottom:1px solid var(--accent-bord)}
+.ouvrir-fichier[disabled]{color:var(--texte-pale);border:0;cursor:default}
+.groupe{margin-top:16px}
+.groupe:first-child{margin-top:2px}
+.groupe h3{margin:0 0 2px;font:500 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--texte-pale)}
+.groupe h3 button{font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+.groupe h3 button:hover{color:var(--accent)}
+#encours-tout,#fil-plus{align-self:flex-start}
+
+/* ---------- 3. Ce qui s'est fait: a quiet timeline ---------- */
+#periode{flex:0 0 auto}
+.sante{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font:400 12px var(--mono);color:var(--texte-doux)}
+.sante .sep{color:var(--texte-pale)}
+.sante b{font-weight:500}
+.sante .mal{color:var(--danger)}.sante .attention{color:var(--attention)}
+.sante .pt{margin-right:8px}
+.genres{display:flex;flex-wrap:wrap;gap:6px}
+.genres button{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:9999px;border:1px solid var(--bord);background:transparent;color:var(--texte-doux);font-size:13px}
+.genres button:hover{color:var(--texte);border-color:var(--bord-fort)}
+.genres button[aria-pressed="true"]{color:var(--texte);border-color:var(--accent-bord);background:var(--accent-doux)}
+.genres b{font:400 12px var(--mono);color:var(--texte-pale)}
+.pt{display:inline-block;width:8px;height:8px;border-radius:50%;flex:0 0 8px}
+.pt.manuel{background:var(--accent)}
+.pt.auto{background:var(--attention)}
+.pt.ok{background:var(--ok)}
+.pt.plante{background:var(--danger);box-shadow:0 0 0 3px rgba(248,113,113,.18)}
+.jour{margin:16px 0 4px;font:500 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--texte-pale)}
+.jour:first-child{margin-top:4px}
+.frise{list-style:none;margin:0;padding:0;position:relative}
+.frise::before{content:"";position:absolute;left:63px;top:14px;bottom:14px;width:1px;background:var(--bord)}
+.frise summary{list-style:none;display:grid;grid-template-columns:48px 8px minmax(0,1fr);gap:0 12px;align-items:center;padding:8px 8px;margin:0 -8px;border-radius:8px;cursor:pointer;position:relative}
+.frise summary::-webkit-details-marker{display:none}
+.frise summary:hover{background:var(--surface-2)}
+.frise .pt{position:relative;z-index:1;box-shadow:0 0 0 3px var(--fond)}
+.frise .pt.plante{box-shadow:0 0 0 3px var(--fond),0 0 0 6px rgba(248,113,113,.2)}
+.h{font:400 12px var(--mono);color:var(--texte-pale);text-align:right}
+.t{font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.t small{color:var(--texte-doux);font-size:12.5px;margin-left:8px}
+details[open] > summary .t{white-space:normal}
+.d{margin:2px 0 12px 76px;padding:10px 14px;border-left:2px solid var(--accent-bord);background:var(--surface-2);border-radius:0 8px 8px 0;font-size:13.5px;color:var(--texte-doux);line-height:1.5}
+.d p{margin:0 0 6px}.d p:last-child{margin:0}
+.d code,.d pre{font:12px var(--mono);color:var(--texte)}
+.d pre{margin:4px 0 6px;white-space:pre-wrap}
+.d ul{margin:4px 0 6px;padding-left:18px}
+.d a{cursor:pointer}
+
+/* ---------- 4. Folded readings ---------- */
+.pli{padding:0}
+.pli > summary{list-style:none;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;padding:16px 22px;cursor:pointer}
+.pli > summary::-webkit-details-marker{display:none}
+.pli > summary::before{content:"›";display:inline-block;width:10px;color:var(--accent);font-weight:600;transition:transform .15s}
+.pli[open] > summary::before{transform:rotate(90deg)}
+.pli-titre{font:600 16px var(--police-titre)}
+.pli > summary .aide{margin-left:auto}
+.pli-corps{padding:0 22px 18px 46px;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.pli + .pli{margin-top:-18px}
+
+.md{font-size:14px;line-height:1.6;color:var(--texte);width:100%}
+.md h1{display:none}
+.md h2{margin:18px 0 6px;font:500 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--texte-pale)}
+.md h2:first-child{margin-top:4px}
+.md h3{margin:14px 0 4px;font:600 14px var(--police)}
+.md h3 a{color:var(--texte)}
+.md ul{margin:0;padding-left:18px}
+.md li{margin:4px 0}
+.md li::marker{color:var(--accent)}
+.md p{margin:6px 0}
+.md a{color:var(--accent);text-decoration:none;border-bottom:1px solid var(--accent-bord);cursor:pointer}
+.md code{font:12.5px var(--mono);padding:1px 6px;border-radius:4px;background:var(--accent-doux);color:var(--accent)}
+.md strong{font-weight:600}
+
+@media (max-width:720px){
+  .tete h1{font-size:32px}
+  .agir{padding:18px 16px}
+  .carte{grid-template-columns:40px minmax(0,1fr)}
+  .ico{width:40px;height:40px}
+  .gestes{grid-column:1/-1;justify-content:flex-end}
+  .frise::before{left:59px}
+  .d{margin-left:0}
+}

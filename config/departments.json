@@ -1,0 +1,62 @@
+{
+  "_note": "Généré par systeme/scripts/index.py depuis les domaines de systeme/metadonnees.md et l'en-tête des projets et des process : ne pas modifier à la main.",
+  "departments": [
+    {
+      "key": "operations",
+      "label": "Operations",
+      "color": "#00bcd4",
+      "icon": "coin"
+    }
+  ],
+  "layers": [
+    {
+      "key": "A",
+      "label": "Applications",
+      "color": "#3f8fd4",
+      "shape": "hex",
+      "blurb": "Serveurs MCP, CLI et API que ton agent peut joindre"
+    },
+    {
+      "key": "R",
+      "label": "Routines",
+      "color": "#d99a1f",
+      "shape": "ringdot",
+      "blurb": "Automatisations planifiées, qui tournent sans qu’on les demande"
+    },
+    {
+      "key": "M",
+      "label": "Mémoire",
+      "color": "#9a66e0",
+      "shape": "chip",
+      "blurb": "Chaque fichier de contexte, regroupé par domaine"
+    },
+    {
+      "key": "S",
+      "label": "Skills",
+      "color": "#ff6b1a",
+      "shape": "diamond",
+      "blurb": "Ce que ton agent peut lancer à la demande"
+    }
+  ],
+  "projectPrefixes": {},
+  "pathRules": [
+    {
+      "prefix": "domaines/operations/",
+      "dept": "operations"
+    },
+    {
+      "prefix": "routers/operations.md",
+      "dept": "operations"
+    },
+    {
+      "prefix": "processus/installation.md",
+      "dept": "operations"
+    },
+    {
+      "prefix": "processus/rangement.md",
+      "dept": "operations"
+    }
+  ],
+  "memoryKeywords": [],
+  "default": "operations"
+}

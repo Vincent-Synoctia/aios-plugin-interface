@@ -1,0 +1,21 @@
+# ce que l'interface écrit en marchant (dans un AIOS, le .gitignore du socle dit la même chose pour plugins/interface/)
+data/*.json
+data/*.jsonl
+assets/home-orb-mini.js
+brain/_icons.js
+brain/snapshot-expansions.js
+brain/snapshot.js
+data/arms-usage.js
+data/snapshot.js
+os-runs/
+artifacts/_trash/
+snapshots/calendar.json
+snapshots/stats.json
+snapshots/usage-log.jsonl
+snapshots/mail-doutes.json
+.google-creds.json
+.google-calendar-token.json
+node_modules/
+package-lock.json
+.DS_Store
+__pycache__/
