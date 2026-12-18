@@ -14,7 +14,6 @@
   const ITEMS = [
     ['bureau', 'Bureau', '/bureau/', '<rect x="2.5" y="4" width="15" height="10" rx="1.5"/><path d="M7 17.5h6M10 14v3.5M5.5 7.5h5M5.5 10.5h3"/>'],
     ['accueil', 'Second cerveau', '/index.html', '<path d="M3 10.5 10 4l7 6.5V17a1 1 0 0 1-1 1h-4v-5H8v5H4a1 1 0 0 1-1-1z"/>'],
-    ['projets', 'Projets', '/projets/', '<rect x="3" y="3" width="14" height="14" rx="3"/><path d="M7 7v6M10 7v3M13 7v5"/>'],
     ['skills', 'Skills', '/competences/', '<path d="M11 2 4 11h5l-1 7 7-9h-5l1-7z"/>'],
     ['connecteurs', 'Connecteurs', '/connecteurs/', '<path d="M7.5 2.5v4M12.5 2.5v4M5 6.5h10v3a5 5 0 0 1-10 0z"/><path d="M10 14.5v3"/>'],
     ['routines', 'Routines', '/routines/', '<circle cx="10" cy="10.5" r="7"/><path d="M10 6.5v4l2.6 2.6M7.5 2.5h5"/>'],

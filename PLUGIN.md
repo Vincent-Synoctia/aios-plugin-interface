@@ -1,6 +1,6 @@
 ---
 name: interface
-description: L'interface de ton AIOS (SM4RT) : le Bureau, les projets, l'Outbox, les fichiers et leurs commentaires, les routines, les skills, les connecteurs, les réglages et le second cerveau en 3D, sur http://localhost:50000. Ton AIOS marche sans elle, directement avec ton agent ; elle te le montre, et tu y valides en un clic.
+description: L'interface de ton AIOS (SM4RT) : le Bureau, l'Outbox, les fichiers et leurs commentaires, les routines, les skills, les connecteurs, les réglages et le second cerveau en 3D, sur http://localhost:50000. Ton AIOS marche sans elle, directement avec ton agent ; elle te le montre, et tu y valides en un clic.
 contrat: 1
 garder: [data, os-runs, artifacts, node_modules, package-lock.json, snapshots/calendar.json, snapshots/stats.json, snapshots/usage-log.jsonl, snapshots/mail-doutes.json, assets/home-orb-mini.js, brain/_icons.js, brain/snapshot-expansions.js, brain/snapshot.js, .google-creds.json, .google-calendar-token.json]
 ---
@@ -15,7 +15,7 @@ Elle demande Node.js 18 ou plus. Elle marche sur Mac, Linux et Windows (ouvrir u
 Le contrat (le numéro `contrat` de l'en-tête) dit quels formats de fichiers elle comprend. Ton AIOS annonce le sien dans `systeme/contrat.json`. S'ils ne vont pas ensemble, l'interface ne montre qu'une page qui dit quoi faire, et n'écrit rien.
 
 - **Elle lit** : `AGENTS.md`, les en-têtes des fiches, `systeme/metadonnees.md`, `routines.md`, `modeles.md`, `connexions.md`, `systeme/bureau/`, `projets/`, `skills/`, `processus/`, `journal/log.md`, `journal/routines.jsonl`, Git, les journaux de Claude Code de ce dossier, et trois lignes de `.env` (`FICHIERS_LOURDS`, `CLAUDE_CODE_OAUTH_TOKEN`, `AGENT`).
-- **Elle écrit elle-même** : une fiche que tu enregistres dans Fichiers ou Projets, les commentaires (`systeme/bureau/commentaires.json`), un retour de skill (`skills/<nom>/feedback.md`), les vidéos, les tableaux de Réglages.
+- **Elle écrit elle-même** : une fiche que tu enregistres dans Fichiers (ou dans Projets, avec le plugin projets), les commentaires (`systeme/bureau/commentaires.json`), un retour de skill (`skills/<nom>/feedback.md`), les vidéos, les tableaux de Réglages.
 - **Elle passe par les scripts du socle** : « Valider » (`systeme/scripts/valider.py --fiche`) et le réglage d'une routine (`systeme/scripts/routines.py regler`). Après un enregistrement, elle lance `systeme/scripts/index.py`.
 
 ## Ce qu'elle ajoute

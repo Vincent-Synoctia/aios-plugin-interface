@@ -138,7 +138,12 @@
 
   /* ---------------------------- 2. The work under way ---------------------------- */
   function projets() {
-    const d = S.b, l = d.projets || [], ul = $('projets-liste');
+    /* « Tes projets » vient du plugin projets : sans lui (projets: null), la partie ne s'affiche pas, et les suivantes remontent */
+    const d = S.b, sans = !Array.isArray(d.projets);
+    $('projets').hidden = sans;
+    let n = 0; document.querySelectorAll('.temps-tete .num').forEach(b => { if (!b.closest('[hidden]')) b.textContent = String(++n).padStart(2, '0'); });
+    if (sans) return;
+    const l = d.projets, ul = $('projets-liste');
     $('projets-n').hidden = !l.length; $('projets-n').textContent = nf.format(l.length);
     ul.innerHTML = l.length ? l.map(p => `<li class="ligne"><button type="button" class="titre" data-chemin="${esc(p.chemin)}">${esc(p.titre)}</button>${p.echeance ? `<span class="puce">pour le ${esc(dateDe(p.echeance).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }))}</span>` : ''}${p.maj ? `<span class="quand">${esc(ilya(p.maj))}</span>` : ''}${p.prochaine ? `<span class="sous"><span class="fleche" aria-hidden="true">→</span> ${esc(p.prochaine)}</span>` : ''}</li>`).join('')
       : '<li class="vide">Aucun projet en cours.</li>';

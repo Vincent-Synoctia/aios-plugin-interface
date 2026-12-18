@@ -9,7 +9,7 @@
      /                       the homepage plus the Second Brain (index.html, os.html, brain/, views/)
      /fichiers/              the file editor alone (also the Second Brain's Fichiers tab)
      /bibliotheque/          the asset library alone (also the Second Brain's Bibliothèque tab)
-     /projets/               the project page alone (also the Second Brain's Projets tab)
+     /projets/               to the Projets page of the projets plugin (/plugins/projets/), else to Fichiers
      /competences/           the skills page alone (also the Second Brain's Skills tab)
      /connecteurs/           the connectors page alone (also the Second Brain's Connecteurs tab)
      /bureau/                the Bureau, the home page by default ("accueil": "bureau"), the view of the desk (its files: systeme/bureau/)
@@ -32,10 +32,8 @@
      /local/files/save       saves one file, then runs systeme/scripts/index.py (POST, local pages only)
      /local/commentaires     the comments left on files, in systeme/bureau/commentaires.json (GET; POST adds, edits, removes)
      /local/assets           every image, font and PDF, with its line from _images.md (GET, the Bibliothèque tab)
-   Project page (the Projets tab, GET; edits go through /local/files/save)
-     /local/projets          every project with its header and progress
-     /local/projets/lire     one project: its text, its parts, its links, its history (Git, journal/log.md)
-     /local/projets/changements   the lines of a project changed since a date (git diff)
+   Projects: the Projets page and its routes (/local/projets…) are the projets plugin's since 1.2.0; the interface
+     keeps the reading of a project file, which the Outbox and the Bureau use too, and lends it to the plugin
    Skills page (the Skills tab)
      /local/competences      every skill: its header, family, steps, journal, notes, uses, origin and usage (GET)
      /local/competences/retour    adds a note to a skill's feedback.md, the line /note writes (POST, local pages only)
@@ -929,12 +927,11 @@ function listAssets() {
   return { root, assets, indexes };
 }
 
-/* ---------------------------- PROJETS: the project page (projets/) ----------------------------
-   AIOS: the Projets tab reads each project file (header type: projet): its header and its parts, ## Jalons,
-   ## Tâches, ## Décisions, ## Livrables and ## Sources (## Fichiers, the part of older files, reads as sources).
-   Every item keeps its line number: the page edits the Markdown there and saves it through /local/files/save,
-   so the same checks apply. The history comes from Git and journal/log.md, the lines changed since a reading
-   from git diff. Without Git, the page simply has no history. */
+/* ---------------------------- PROJETS: reading a project file (projets/) ----------------------------
+   AIOS: a project file (header type: projet) has its header and its parts, ## Jalons, ## Tâches, ## Décisions,
+   ## Livrables and ## Sources (## Fichiers, the part of older files, reads as sources). Every item keeps its line
+   number. The Outbox and the Bureau read them to know the project of a fiche; the Projets page, its history and its
+   routes are the projets plugin's (plugins/projets/), which gets these readings through `outils` (routesDe). */
 const PART_KEYS = [['jalon', 'jalons'], ['tache', 'taches'], ['decision', 'decisions'], ['livrable', 'livrables'], ['source', 'sources'], ['fichier', 'sources']];
 const LIVRABLE_ETATS = { 'a venir': 'a-venir', 'en cours': 'en-cours', 'a valider': 'a-valider', 'livre': 'livre' };
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -1031,23 +1028,7 @@ function projectOf(root, f) {
   }
   return hit.d;
 }
-/* projects live in projets/, as index.py reads them (the template in systeme/gabarits/ is not one) */
-const isProject = f => f.k === 'md' && f.p.startsWith('projets/') && f.h && f.h.type === 'projet' && !/(^|\/)_index\.md$/.test(f.p);
 const slugOf = rel => rel.split('/').pop().replace(/\.md$/i, '');
-function listProjects() {
-  const { root, files, error } = listFiles();
-  if (error) return { error, projets: [] };
-  const projets = files.filter(isProject).map(f => {
-    const d = projectOf(root, f);
-    return {
-      path: f.p, slug: slugOf(f.p), titre: d.titre || f.t || slugOf(f.p), statut: d.header.statut || '', domaine: d.header.domaine || '',
-      echeance: d.header.echeance || '', resume: d.header.resume || '', prochaine: d.header.prochaine_etape || '', maj: d.header.maj || '', m: f.m,
-      avancement: d.avancement, ...(all => ({ taches: all.length, faites: all.filter(t => t.fait).length }))([...d.taches, ...d.jalons.flatMap(j => j.taches)]), jalons: d.jalons.length,
-      aValider: d.livrables.filter(l => l.etat === 'a-valider').length
-    };
-  });
-  return { root, projets, ...projectStatuses(root) };
-}
 /* a link of the project to a file of the workspace or to the web: what the page shows for it */
 const VIDEO_HOSTS = /(^|\.)(youtube\.com|youtu\.be|vimeo\.com|loom\.com|tiktok\.com|instagram\.com)$/i;
 function plainExcerpt(text, max = 280) {
@@ -1079,71 +1060,6 @@ function resolveLink(projectRel, cible) {
 function gitRun(root, args, ms = 8000) {
   return new Promise(ok => execFile('git', ['-C', root, ...args], { timeout: ms, maxBuffer: 8 * 1024 * 1024, windowsHide: true }, (err, stdout) => ok(err ? null : String(stdout))));
 }
-/* the project's history: its commits (the project file and the files it links), what is not committed yet,
-   and the lines of journal/log.md that name it */
-async function projectHistory(root, rel, slug, linked) {
-  const files = [rel, ...linked], fil = [];
-  const inRepo = (await gitRun(root, ['rev-parse', '--is-inside-work-tree'])) !== null;
-  if (inRepo) {
-    const log = await gitRun(root, ['log', '-n', '40', '--date=iso-strict', '--format=%x1e%H%x1f%aI%x1f%an%x1f%s', '--name-only', '--', ...files]);
-    for (const rec of (log || '').split('\x1e').slice(1)) {
-      const [head, ...rest] = rec.split('\n'), [hash, date, auteur, message] = head.split('\x1f');
-      fil.push({ source: 'git', hash: (hash || '').slice(0, 9), date, auteur, message, fichiers: rest.map(s => s.trim()).filter(Boolean) });
-    }
-    const status = await gitRun(root, ['status', '--porcelain', '--', ...files]);
-    const changed = (status || '').split('\n').map(s => s.slice(3).trim()).filter(Boolean);
-    if (changed.length) {
-      let last = 0; for (const c of changed) { try { last = Math.max(last, fs.statSync(path.join(root, c)).mtimeMs); } catch (_) { } }
-      fil.push({ source: 'local', date: new Date(last || Date.now()).toISOString(), auteur: '', message: 'Modifications pas encore enregistrées dans Git', fichiers: changed });
-    }
-  }
-  let journal = ''; try { journal = fs.readFileSync(path.join(root, 'journal', 'log.md'), 'utf8'); } catch (_) { }
-  const word = new RegExp('(^|[^a-z0-9-])' + slug.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '([^a-z0-9-]|$)', 'i');
-  for (const line of journal.split(/\r?\n/)) {
-    const m = /^-\s+(\d{4}-\d{2}-\d{2})\s*·\s*(.+)$/.exec(line.trim());
-    if (m && word.test(m[2])) fil.push({ source: 'journal', date: m[1], auteur: '', message: m[2] });
-  }
-  fil.sort((a, b) => String(b.date).localeCompare(String(a.date)));
-  return { git: inRepo, fil: fil.slice(0, 40) };
-}
-async function readProject(rel) {
-  const t = editorTarget(rel);
-  if (kindOf(t.rel) !== 'md') throw httpError(400, 'Ce n’est pas une fiche Markdown');
-  const doc = readForEditor(t.rel), d = parseProject(doc.content || '');
-  if (d.header.type !== 'projet') throw httpError(400, 'Ce fichier n’est pas un projet (type: projet)');
-  const slug = slugOf(t.rel);
-  for (const x of [...d.livrables, ...d.sources]) Object.assign(x, resolveLink(t.rel, x.cible));
-  const listed = new Set([...d.livrables, ...d.sources].map(x => x.chemin).filter(Boolean));
-  const { files } = listFiles(), lies = [];
-  for (const f of files) {
-    if (f.p === t.rel || listed.has(f.p) || !f.h || f.p.startsWith('archives/')) continue;
-    if (!String(f.h.projet || '').split(',').map(s => s.trim()).includes(slug)) continue;
-    lies.push({ chemin: f.p, titre: f.t || baseNameOf(f.p), type: f.h.type || '', statut: f.h.statut || '', resume: f.h.resume || '', inbox: f.p.startsWith('inbox/'), m: f.m });
-  }
-  const linked = [...listed].filter(p => !generatedFile(p));
-  const history = await projectHistory(t.root, t.rel, slug, linked);
-  return { ...doc, slug, projet: d, lies, ...history, ...projectStatuses(t.root) };
-}
-const baseNameOf = p => p.split('/').pop();
-/* the lines of the project file that changed since a date: git diff against the last commit before it,
-   working copy included. A file born after that date is new from top to bottom. */
-async function projectChanges(rel, since) {
-  const t = editorTarget(rel), when = new Date(String(since || ''));
-  if (isNaN(when)) throw httpError(400, 'Date de lecture illisible');
-  if ((await gitRun(t.root, ['rev-parse', '--is-inside-work-tree'])) === null) return { git: false, lignes: [] };
-  const rev = ((await gitRun(t.root, ['rev-list', '-1', '--before=' + when.toISOString(), 'HEAD', '--', t.rel])) || '').trim();
-  if (!rev) {
-    const born = ((await gitRun(t.root, ['log', '--format=%aI', '--diff-filter=A', '--', t.rel])) || '').trim().split('\n').pop();
-    return born && new Date(born) > when ? { git: true, tout: true, lignes: [] } : { git: true, lignes: [] };
-  }
-  const diff = (await gitRun(t.root, ['diff', '-U0', '--no-color', rev, '--', t.rel])) || '', lignes = [];
-  for (const m of diff.matchAll(/^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@/gm)) {
-    const start = Number(m[1]), count = m[2] === undefined ? 1 : Number(m[2]);
-    for (let k = 0; k < count; k++) lignes.push(start - 1 + k);
-  }
-  return { git: true, depuis: rev.slice(0, 9), lignes };
-}
-
 /* ---------------------------- SKILLS: the skills page (competences/) ----------------------------
    AIOS: the Skills tab reads every skills/<nom>/SKILL.md: its header (name, description with its « Déclencheurs »,
    and the famille under metadata:), its steps and its ## Journal des changements; then its feedback.md (the notes
@@ -1482,7 +1398,7 @@ function jarvisChercher(requete) {
   return notes.filter(n => n.trouves === meilleur).slice(0, 5).map(({ chemin, titre, resume }) => ({ chemin, titre, resume }));
 }
 function jarvisCerveau(texte, apps, modele) {
-  const noms = apps.map(a => a.nom), pages = Object.keys(JARVIS_PAGES);
+  const noms = apps.map(a => a.nom), pages = Object.keys(JARVIS_PAGES).filter(p => p !== 'projets' || aPage('projets'));
   const schema = { type: 'object', additionalProperties: false, required: ['reponse', 'outil'], properties: {
     reponse: { type: 'string' }, outil: { type: 'string', enum: ['aucun', 'ouvrir_app', 'ouvrir_page', 'chercher'] },
     app: { type: 'string', enum: noms }, page: { type: 'string', enum: pages }, requete: { type: 'string' } } };
@@ -1531,7 +1447,7 @@ async function jarvisDemande(q) {
         ok();
       }));
     } else if (choix.outil === 'ouvrir_page') {
-      if (!JARVIS_PAGES[choix.page]) { out.outil = 'aucun'; out.reponse = 'Je ne connais pas cette page.'; }
+      if (!JARVIS_PAGES[choix.page] || (choix.page === 'projets' && !aPage('projets'))) { out.outil = 'aucun'; out.reponse = 'Je ne connais pas cette page.'; }
       else { out.page = choix.page; out.adresse = jarvisAdresse(choix.page); }
     } else if (choix.outil === 'chercher') {
       out.resultats = jarvisChercher(choix.requete || texte);
@@ -1609,14 +1525,11 @@ function bureauDuJour() {
   const actifs = parties.find(p => /actifs/i.test(p.split('\n')[0])) || '';
   let commentaires = []; try { commentaires = readNotes(); } catch (_) { }
   let outbox = 0; try { outbox = listOutbox().entrees.length; } catch (_) { }
-  /* the projects under way: neither ended nor paused, with their next step */
-  let projets = [], enPause = 0;
+  /* the projects under way (« Tes projets »): the projets plugin gives them; without it, null, and the Bureau hides the part */
+  let projets = null, enPause = 0;
   try {
-    const lp = listProjects(), fin = lp.fin || ['clos', 'abandonne'], pause = ['en-pause', 'bloque'];
-    const vivants = (lp.projets || []).filter(p => !fin.includes(p.statut));
-    enPause = vivants.filter(p => pause.includes(p.statut)).length;
-    projets = vivants.filter(p => !pause.includes(p.statut)).sort((a, b) => (b.m || 0) - (a.m || 0))
-      .map(p => ({ chemin: p.path, slug: p.slug, titre: p.titre, prochaine: p.prochaine, echeance: p.echeance, maj: p.maj }));
+    const r = routesDe('projets'), h = r && r.get && r.get.bureau;
+    if (typeof h === 'function') { const b = h({}); if (b && Array.isArray(b.projets)) { projets = b.projets; enPause = b.enPause || 0; } }
   } catch (_) { }
   /* the fiches not validated yet: a type whose work ends (a deliverable, a report…), not at its end status, made in a
      session (no source:), outside the system's folders; with the file each one describes, if any (a picture, a PDF) */
@@ -1624,7 +1537,7 @@ function bureauDuJour() {
   try {
     const all = listFiles(), fins = finsParType(root), lourds = heavyDir(root), voisins = new Map(), idx = outboxProjects(root);
     for (const f of all.files) { const d = path.posix.dirname(f.p); if (!voisins.has(d)) voisins.set(d, []); voisins.get(d).push(f); }
-    const titres = new Map(projets.map(p => [p.slug, p.titre]));
+    const titres = new Map((projets || []).map(p => [p.slug, p.titre]));
     enCours = all.files.filter(f => f.h && f.h.type && f.h.statut && !f.h.source && !f.g && !BUREAU_TYPES_HORS.has(f.h.type)
       && !BUREAU_HORS.some(h => f.p.startsWith(h)) && !(fins.get(f.h.type) || ['clos']).includes(f.h.statut)).map(f => {
       const h = f.h, slug = projectOfFile(idx, f.p, h) || '', pr = idx.bySlug.get(slug), c = ficheCible(f, voisins, lourds);
@@ -2650,7 +2563,7 @@ function needsFirstRefresh() {
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg',
   '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.ico': 'image/x-icon', '.gif': 'image/gif', '.mp4': 'video/mp4', '.txt': 'text/plain' };
 const PUBLIC_FILES = new Set(['index.html', 'os.html', 'copy.css', 'copy.js', 'shell-extras.js', 'view-transitions.js', 'widgets.html']);
-const PUBLIC_DIRS = ['assets', 'brain', 'views', 'bureau', 'fichiers', 'bibliotheque', 'projets', 'competences', 'connecteurs', 'outbox', 'reglages', 'routines', 'videos', 'jarvis', 'orbite', 'disque'];
+const PUBLIC_DIRS = ['assets', 'brain', 'views', 'bureau', 'fichiers', 'bibliotheque', 'competences', 'connecteurs', 'outbox', 'reglages', 'routines', 'videos', 'jarvis', 'orbite', 'disque'];
 const DEFAUT_FILES = new Set(['assets/home-orb-mini.js', 'brain/_icons.js', 'brain/snapshot-expansions.js', 'brain/snapshot.js', 'data/arms-usage.js', 'data/snapshot.js']);
 function publicFile(p2) {
   let rel; try { rel = decodeURIComponent(p2).replace(/^\/+/, ''); } catch (_) { return null; }
@@ -2706,6 +2619,15 @@ function pageContrat(req, res, p2) {
     + '<h1 style="font-size:22px">Cette interface ne lit pas encore ton AIOS</h1><p>' + esc(pourquoi) + '</p><p>' + esc(quoi) + '</p><p>Puis recharge cette page.</p></body></html>');
 }
 const ROUTES_PLUGINS = new Map();
+/* AIOS: what a plugin's routes may use of the interface: the safe readings of the workspace (the files and their
+   headers, a path checked inside it, a file read for the editor), Git, and the reading of a project file */
+const OUTILS_PLUGINS = Object.freeze({
+  fichiers: () => listFiles(), cible: rel => editorTarget(rel), genre: rel => kindOf(rel), lire: rel => readForEditor(rel),
+  genere: rel => generatedFile(rel), erreur: (code, message) => httpError(code, message), git: (root, args, ms) => gitRun(root, args, ms),
+  projet: (root, f) => projectOf(root, f), lireProjet: text => parseProject(text), statutsProjet: root => projectStatuses(root), lien: (rel, cible) => resolveLink(rel, cible)
+});
+/* AIOS: a plugin that has a page (plugins/<name>/web/index.html) */
+const aPage = nom => { try { return fs.statSync(path.join(PLUGINS, nom, 'web', 'index.html')).isFile(); } catch (_) { return false; } };
 function routesDe(nom) {
   const f = path.join(PLUGINS, nom, 'routes.js');
   let st; try { st = fs.statSync(f); } catch (_) { ROUTES_PLUGINS.delete(nom); return null; }
@@ -2715,7 +2637,7 @@ function routesDe(nom) {
   try {
     delete require.cache[require.resolve(f)];
     const racine = AIOS.racine();
-    routes = require(f)({ racine, dossier: path.join(PLUGINS, nom), env: cle => racine ? envValeur(racine, cle) : '', reglages: AIOS.reglages });
+    routes = require(f)({ racine, dossier: path.join(PLUGINS, nom), env: cle => racine ? envValeur(racine, cle) : '', reglages: AIOS.reglages, outils: OUTILS_PLUGINS });
   } catch (e) { console.error('  [plugins] ' + nom + '/routes.js : ' + e.message); }
   ROUTES_PLUGINS.set(nom, { t: st.mtimeMs, routes });
   return routes;
@@ -2771,14 +2693,6 @@ const server = http.createServer(async (req, res) => {
     }
     if (p2 === '/local/commentaires' && !post) { try { return sendJson(res, listNotes()); } catch (e) { return sendJson(res, { error: e.message }, e.status || 500); } }
     if (p2 === '/local/assets' && !post) return sendJson(res, listAssets());
-    /* ---- the project page ---- */
-    if (p2.startsWith('/local/projets') && !post) {
-      try {
-        if (p2 === '/local/projets') return sendJson(res, listProjects());
-        if (p2 === '/local/projets/lire') return sendJson(res, await readProject(u.searchParams.get('path')));
-        if (p2 === '/local/projets/changements') return sendJson(res, await projectChanges(u.searchParams.get('path'), u.searchParams.get('depuis')));
-      } catch (e) { return sendJson(res, { error: e.message }, e.status || 500); }
-    }
     /* ---- the skills page ---- */
     if (p2 === '/local/competences' && !post) { try { return sendJson(res, await listSkills()); } catch (e) { return sendJson(res, { error: e.message }, e.status || 500); } }
     /* ---- the connectors page ---- */
@@ -2913,8 +2827,8 @@ const server = http.createServer(async (req, res) => {
     if (p2 === '/fichiers') { res.writeHead(302, { Location: '/fichiers/' }); return res.end(); }
     if (p2 === '/fichiers/') return serveFile(req, res, path.join(KIT, 'fichiers', 'index.html'));
     if (p2 === '/bibliotheque') { res.writeHead(302, { Location: '/bibliotheque/' }); return res.end(); }
-    if (p2 === '/projets') { res.writeHead(302, { Location: '/projets/' }); return res.end(); }
-    if (p2 === '/projets/') return serveFile(req, res, path.join(KIT, 'projets', 'index.html'));
+    /* AIOS: the Projets page is the projets plugin's; without it, the project opens in Fichiers (the #chemin follows) */
+    if (p2 === '/projets' || p2 === '/projets/') { res.writeHead(302, { Location: (aPage('projets') ? '/plugins/projets/' : '/fichiers/') + u.search }); return res.end(); }
     if (p2 === '/competences') { res.writeHead(302, { Location: '/competences/' }); return res.end(); }
     if (p2 === '/competences/') return serveFile(req, res, path.join(KIT, 'competences', 'index.html'));
     if (p2 === '/connecteurs') { res.writeHead(302, { Location: '/connecteurs/' }); return res.end(); }
