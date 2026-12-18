@@ -2682,7 +2682,7 @@ function pageContrat(req, res, p2) {
     : 'Ton AIOS annonce le contrat ' + c.aios + ', et cette version de l’interface comprend le contrat ' + attendu + '.';
   const quoi = c.aios !== null && c.aios > c.max
     ? 'Mets l’interface à jour : python3 systeme/scripts/plugins.py maj interface'
-    : 'Mets ton AIOS à jour avec le socle (git -c merge.directoryRenames=true pull socle main, puis python3 systeme/scripts/plugins.py maj), ou reprends une version plus ancienne de l’interface.';
+    : 'Mets ton AIOS à jour avec le socle (git pull socle main, puis python3 systeme/scripts/plugins.py maj), ou reprends une version plus ancienne de l’interface.';
   if (p2.startsWith('/api/') || p2.startsWith('/local/')) return sendJson(res, { error: pourquoi + ' ' + quoi, contrat: c }, 409);
   const esc = t => t.replace(/[&<>]/g, x => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[x]));
   res.writeHead(409, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
