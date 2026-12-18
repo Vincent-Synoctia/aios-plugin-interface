@@ -282,7 +282,7 @@
     const n = agir(), date = jour(S.b.aujourdhui).replace(/^./, c => c.toUpperCase());
     $('sous').textContent = n ? `${date}. ${pluriel(n, 'chose t’attend', 'choses t’attendent')}, puis ce qui s’est fait.` : `${date}. Rien ne t’attend : voici ce qui s’est fait.`;
   }
-  function dessine() { haut(); projets(); enCours(); plis(); }
+  function dessine() { projets(); haut(); enCours(); plis(); }
   async function charge() {
     const [b, o] = await Promise.all([api('/local/bureau'), api('/local/outbox')]);
     if (b.error) { $('sous').textContent = b.error; return; }

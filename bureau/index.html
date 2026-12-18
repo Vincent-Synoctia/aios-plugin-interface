@@ -16,19 +16,19 @@
    <p id="agir-vide" class="calme" hidden><span class="coche" aria-hidden="true">✓</span>Rien ne t’attend. Ce qui doit sortir arrive ici, avec son bouton « Valider ».</p>
   </section>
 
-  <!-- 2. Le travail en cours -->
-  <section id="projets" class="temps" aria-labelledby="projets-titre">
+  <!-- 2. Le travail en cours. « Tes projets » est caché tant que le plugin projets ne le remplit pas -->
+  <section id="projets" class="temps" aria-labelledby="projets-titre" hidden>
    <div class="temps-tete"><h2 id="projets-titre"><span class="num">02</span>Tes projets<b id="projets-n" class="compte doux" hidden></b></h2><a class="btn discret petit" href="/projets/">Tous les projets</a></div>
    <ul id="projets-liste" class="lignes"></ul><p id="projets-pause" class="aide" hidden></p>
   </section>
   <section id="encours" class="temps" aria-labelledby="encours-titre">
-   <div class="temps-tete"><h2 id="encours-titre"><span class="num">03</span>En chantier<b id="encours-n" class="compte doux" hidden></b></h2><span class="aide" id="encours-aide"></span></div>
+   <div class="temps-tete"><h2 id="encours-titre"><span class="num">02</span>En chantier<b id="encours-n" class="compte doux" hidden></b></h2><span class="aide" id="encours-aide"></span></div>
    <div id="encours-liste"></div><button type="button" class="btn discret petit" id="encours-tout" hidden></button>
   </section>
 
   <!-- 3. Ce qui s'est fait : le fil, avec la santé de l'AIOS -->
   <section id="fait" class="temps" aria-labelledby="fait-titre">
-   <div class="temps-tete"><h2 id="fait-titre"><span class="num">04</span>Ce qui s’est fait</h2>
+   <div class="temps-tete"><h2 id="fait-titre"><span class="num">03</span>Ce qui s’est fait</h2>
     <div class="seg" id="periode" role="group" aria-label="Période"><button type="button" data-h="24">24 h</button><button type="button" data-h="72">3 jours</button><button type="button" data-h="168">7 jours</button></div>
    </div>
    <p id="sante" class="sante" hidden></p>
