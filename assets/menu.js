@@ -71,7 +71,7 @@
     if (embedded && e.target.closest('#menu-pont')) { e.preventDefault(); top.location.href = '/'; return; }
     const a = e.target.closest('a[data-menu]'); if (!a) return;
     if (a.getAttribute('aria-current') === 'page') { e.preventDefault(); return; }
-    if (embedded && HORS_SHELL.has(a.dataset.menu)) { e.preventDefault(); top.location.href = a.href; return; }
+    if (embedded && (HORS_SHELL.has(a.dataset.menu) || a.dataset.horsShell)) { e.preventDefault(); top.location.href = a.href; return; }
     if (embedded) { e.preventDefault(); parent.postMessage({ type: 'sm4rt-menu', vue: a.dataset.menu }, '*'); }
   });
 
@@ -116,6 +116,13 @@
       pont.querySelector('.menu-libelle').textContent = p === 'pont' ? 'Le pont' : 'Accueil';
       pont.title = p === 'pont' ? 'Revenir au pont, ton accueil' : 'Revenir à ton accueil';
       pont.hidden = false;
+    }
+    /* the pages of plugins that ask for a line in the menu (PLUGIN.md « menu: »), after the socle's tabs */
+    const liste = nav.querySelector('.menu-liste');
+    for (const p of Array.isArray(d.pagesPlugins) ? d.pagesPlugins : []) {
+      if (!p || !/^[a-z0-9-]+$/.test(p.id) || liste.querySelector('[data-menu="plugin-' + p.id + '"]')) continue;
+      const on = page === p.id || location.pathname.startsWith(p.adresse);
+      liste.insertAdjacentHTML('beforeend', `<a class="rail-btn menu-lien" data-menu="plugin-${p.id}" data-hors-shell="1" href="${esc(p.adresse)}"${on ? ' aria-current="page"' : ''} title="${esc(p.nom)}">${svg(p.icone || '<rect x="3.5" y="3.5" width="13" height="13" rx="3"/><path d="M7 10h6"/>')}<span class="rail-libelle menu-libelle">${esc(p.nom)}</span></a>`);
     }
     store.set('agent', nom);
     document.getElementById('menu-nom').textContent = nom || 'Mon AIOS';

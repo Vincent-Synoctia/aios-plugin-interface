@@ -29,6 +29,12 @@ Le contrat (le numéro `contrat` de l'en-tête) dit quels formats de fichiers el
 | Les pages et les routes des autres plugins | `plugins/<nom>/web/` sur `/plugins/<nom>/`, `plugins/<nom>/routes.js` sur `/local/<nom>/…` |
 | 1 question d'installation | `questions.md` |
 
+Un autre plugin peut s'appuyer sur elle (il le dit avec `requiert: [interface]` dans le catalogue ou son en-tête) :
+
+- **une page** : `plugins/<nom>/web/index.html`, servie à `/plugins/<nom>/`. Elle prend le style et le menu avec `/assets/token.js`, `/assets/theme.css` et `/assets/menu.js` (des chemins qui commencent par `/`) ;
+- **une ligne dans le menu** : `menu: <libellé>` dans l'en-tête de son `PLUGIN.md`, et si tu veux `icone:`, l'intérieur d'un SVG de 20 × 20 (`path`, `circle`, `rect`, `line`, `polyline` ou `ellipse` seulement) ;
+- **des routes** : `plugins/<nom>/routes.js` exporte `({ racine, dossier, env, reglages }) => ({ get: { '': q => … }, post: { action: q => … } })` ; chaque fonction rend un objet, envoyé en JSON à `/local/<nom>` ou `/local/<nom>/<clé>`. Les mêmes garde-fous que l'interface (jeton, pages locales seulement pour un POST). Un changement du fichier est pris sans redémarrer.
+
 ## Brancher
 
 Quand l'utilisateur dit « branche le plugin interface », ou à l'installation (la skill `installation` la propose, oui par défaut).

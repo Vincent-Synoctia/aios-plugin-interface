@@ -108,6 +108,22 @@ const accueilPlugin = () => {
   const web = nom && !['kit', 'orbite'].includes(nom) && pluginWeb(nom);
   try { return web && fs.statSync(path.join(web, 'index.html')).isFile() ? '/plugins/' + nom + '/' + (ECRAN_PLUGIN.test(ecran || '') ? '#' + ecran : '') : null; } catch (_) { return null; }
 };
+/* AIOS: a plugin page in the left menu. Its PLUGIN.md says so in its header: « menu: Club » (the label) and, if it
+   likes, « icone: <circle …/><path …/> » (the inside of a 20×20 SVG: path, circle, rect, line, polyline, ellipse only). */
+const ICONE_PLUGIN = /^(\s*<(path|circle|rect|line|polyline|ellipse)(\s+(?!on)[a-z-]+="[^"<>]*")*\s*\/>)+\s*$/;
+function pagesPlugins() {
+  let noms = []; try { noms = fs.readdirSync(PLUGINS); } catch (_) { return []; }
+  const out = [];
+  for (const nom of noms.sort()) {
+    if (!NOM_PLUGIN.test(nom) || nom === 'interface') continue;
+    try { if (!fs.statSync(path.join(PLUGINS, nom, 'web', 'index.html')).isFile()) continue; } catch (_) { continue; }
+    let tete = ''; try { tete = (fs.readFileSync(path.join(PLUGINS, nom, 'PLUGIN.md'), 'utf8').split(/^---\s*$/m)[1]) || ''; } catch (_) { continue; }
+    const champ = c => ((new RegExp('^' + c + ':[ \\t]*(.+)$', 'm').exec(tete) || [])[1] || '').trim();
+    const libelle = champ('menu').slice(0, 30), icone = champ('icone');
+    if (libelle) out.push({ id: nom, nom: libelle, adresse: '/plugins/' + nom + '/', icone: ICONE_PLUGIN.test(icone) ? icone : '' });
+  }
+  return out;
+}
 /* AIOS: the port the engine would like; startEngine moves it when another AIOS's engine already sits there */
 let BRAIN_PORT = Number(CFG.brainPort) || PORT + 201;
 const KIT_REEL = (() => { try { return fs.realpathSync(KIT); } catch (_) { return KIT; } })();
@@ -2787,7 +2803,7 @@ const server = http.createServer(async (req, res) => {
     if (FEEDS[p2] && !post) return sendJson(res, await FEEDS[p2]());
     if (p2 === '/api/skills') return sendJson(res, { skills: SKILLS, models: MODELS, modelColors: CFG.modelColors, efforts: EFFORTS, runs: readRuns().slice(0, 20), runner: runnerProblem() ? 'not set up' : 'ready', clocks: CLOCKS });
     if (p2 === '/api/apps') return sendJson(res, { apps: await appsWithStatus() });
-    if (p2 === '/api/health') return sendJson(res, { ok: true, contrat: AIOS.contrat(), agent: agentName(), accueilPlugin: accueilPlugin(), kit: KIT_REEL, port: PORT, brainPort: BRAIN_PORT, engine: await portOpen(BRAIN_PORT), workspaceSet: !!workspaceRoot(), runner: runnerProblem() || 'ready', time: new Date().toISOString() });
+    if (p2 === '/api/health') return sendJson(res, { ok: true, contrat: AIOS.contrat(), agent: agentName(), accueilPlugin: accueilPlugin(), pagesPlugins: pagesPlugins(), kit: KIT_REEL, port: PORT, brainPort: BRAIN_PORT, engine: await portOpen(BRAIN_PORT), workspaceSet: !!workspaceRoot(), runner: runnerProblem() || 'ready', time: new Date().toISOString() });
     if (p2 === '/api/run-status') {
       const cors = localCors(req), job = JOBS.get(String(u.searchParams.get('job') || ''));
       if (!job) return sendJson(res, { error: 'tâche inconnue' }, 404, cors);
