@@ -1,6 +1,9 @@
 /* Optional shared secret. When you start the OS with SM4RT_TOKEN set, the server puts the
    token in this page's <meta name="sm4rt-token"> and this adds it as the x-sm4rt-token header
    to every request this page makes to the OS. Without SM4RT_TOKEN it does nothing. */
+/* The name of the file manager of this computer (the page and the server run on the same one): the Finder on a Mac,
+   the Explorer on Windows, the file manager elsewhere. The buttons « Ouvrir dans … » use it. */
+window.SM4RT_FINDER = (n => /Mac/i.test(n) ? 'le Finder' : /Win/i.test(n) ? 'l’Explorateur' : 'le gestionnaire de fichiers')(navigator.platform || navigator.userAgent || '');
 (() => {
   const meta = document.querySelector('meta[name="sm4rt-token"]');
   let token = meta && meta.getAttribute('content');

@@ -223,7 +223,7 @@
     const pt = cls => `<i class="pt ${cls}"></i>`;
     morceaux.push(`${pt(T.plantes24 ? 'plante' : 'ok')}${pluriel(T.passages24, 'passage', 'passages')} de routine en 24 h${T.plantes24 ? `, <b class="mal">${pluriel(T.plantes24, 'planté', 'plantés')}</b>` : ', aucun planté'}`);
     if (T.prochaine) morceaux.push(`prochaine : ${esc(T.prochaine.nom)} à ${heure(T.prochaine.t).replace(':', ' h ')}`);
-    morceaux.push(T.sauvegarde ? `sauvegarde OK ${cleJour(T.sauvegarde.t) === cleJour(Date.now()) ? 'à ' + heure(T.sauvegarde.t).replace(':', ' h ') : 'le ' + new Date(T.sauvegarde.t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}` : '<b class="mal">aucune sauvegarde en 8 jours</b>');
+    morceaux.push(T.sauvegarde ? `sauvegarde OK ${cleJour(T.sauvegarde.t) === cleJour(Date.now()) ? 'à ' + heure(T.sauvegarde.t).replace(':', ' h ') : 'le ' + new Date(T.sauvegarde.t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}` : T.sauvegardeEnPlace === false ? 'sauvegarde de nuit pas encore en place' : '<b class="mal">aucune sauvegarde en 8 jours</b>');
     if (T.nonEnregistres) morceaux.push(pluriel(T.nonEnregistres, 'fichier pas enregistré', 'fichiers pas enregistrés'));
     if (T.alertes) morceaux.push(`<b class="attention">${pluriel(T.alertes.n, 'alerte', 'alertes')}</b> du vérificateur`);
     z.innerHTML = morceaux.join('<span class="sep" aria-hidden="true">·</span>');

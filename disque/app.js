@@ -271,7 +271,7 @@
     const d = S.data, p = $('panneau'), v = vue(); if (!d) return;
     if (S.fiche) return C.dessineFiche(p, S.fiche, couleurIci(), S.groupe ? '← Le groupe' : '← Les groupes');
     const grand = document.body.classList.contains('grand'), c = d.centre;
-    const finderBtn = chemin => `<button type="button" class="btn" data-finder="${esc(chemin)}">Ouvrir dans le Finder</button>`;
+    const finderBtn = chemin => `<button type="button" class="btn" data-finder="${esc(chemin)}">Ouvrir dans ${window.SM4RT_FINDER}</button>`;
     if (v === 'carte') {
       p.innerHTML = tete('AGENTS.md', 'Ton AIOS', [{ t: 'la carte', c: '#2EE6C9' }, { t: nbFichiers(d.total) }])
         + `<p class="p-resume">${pluriel(d.enfants.length, 'domaine ou dossier', 'domaines et dossiers')}, ${fmtN(d.total)} fichiers. Clique une part pour zoomer dessus : un fichier n’a son nom que dans son index.</p>`

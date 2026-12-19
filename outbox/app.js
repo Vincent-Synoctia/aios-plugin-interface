@@ -85,7 +85,7 @@
       </span>
       <span class="quand${jours(e) >= 3 ? ' vieux' : ''}">${esc(depuis(e))}</span>
       <span class="gestes">
-        <button type="button" class="btn petit" data-act="finder"${finder ? '' : ' disabled'} title="${esc(c ? 'Montre ' + c.nom + ' dans le Finder' : 'Montre la fiche dans le Finder')}">Montrer dans le Finder</button>
+        <button type="button" class="btn petit" data-act="finder"${finder ? '' : ' disabled'} title="${esc(c ? 'Montre ' + c.nom + ' dans ' + window.SM4RT_FINDER : 'Montre la fiche dans ' + window.SM4RT_FINDER)}">Montrer dans ${window.SM4RT_FINDER}</button>
         <button type="button" class="btn petit discret" data-act="ouvrir" title="Lire la fiche dans Fichiers">Ouvrir</button>
         <button type="button" class="valider" data-act="valider" title="La passer à « clos » : elle sort de l’outbox et reste où elle est ; son fichier d’outbox/ la rejoint">✓ Valider</button>
       </span>

@@ -129,7 +129,7 @@
     if (!c) return { mal: true, txt: 'Ce cron ne se lit pas : il faut cinq champs (minute, heure, jour, mois, jour de la semaine).' };
     const ps = prochains({ cronLu: c }, new Date(), 3), auj = jourDe(new Date());
     if (!ps.length) return { mal: true, txt: 'Ce cron ne tombe jamais dans l’année qui vient.' };
-    return { mal: false, txt: 'Prochaines : ' + ps.map(d => relatif(d, auj)).join(' · ') + (etat === 'en pause' ? ' (en pause : rien ne part)' : etat === 'à la demande' ? ' (à la demande : rien ne part seul)' : '') };
+    return { mal: false, txt: 'Prochaines : ' + ps.map(d => relatif(d, auj)).join(' · ') + (etat === 'en pause' ? ' (en pause : rien ne part)' : etat === 'à la demande' ? ' (à la demande : rien ne part seul)' : etat && etat !== 'en place' ? ' (pas encore installée : rien ne part)' : '') };
   }
 
   /* ---------------------------- the routines, ready to draw ---------------------------- */
@@ -215,7 +215,7 @@
         <span class="c-modele${r.directe ? ' sans' : ''}">${esc(r.directe ? 'sans IA' : r.modele || '—')}</span>
         <span class="c-jours">${carres.join('')}</span>
         <span class="c-cout"><span>${esc(cout)}</span>${r.budget ? `<span class="jauge"><i class="${pct >= 100 ? 'trop' : pct >= 75 ? 'chaud' : ''}" style="width:${pct.toFixed(0)}%"></i></span>` : ''}</span>
-        <span class="c-proch">${esc(proch ? relatif(proch, auj) : r.etat === 'en pause' ? 'en pause' : r.etat === 'à la demande' ? 'à la demande' : r.cronLu ? '—' : 'sans cron')}</span></button>`;
+        <span class="c-proch">${esc(proch && !r.installee ? 'pas encore installée' : proch ? relatif(proch, auj) : r.etat === 'en pause' ? 'en pause' : r.etat === 'à la demande' ? 'à la demande' : r.cronLu ? '—' : 'sans cron')}</span></button>`;
     }
     h += '</div><p class="aide">Les carrés : les 7 derniers jours (vert réussi, rouge planté, pointillé orange attendue mais rien), puis les 7 prochains (prévue ; en pointillés, pas encore installée). Les passages viennent de <code>journal/routines.jsonl</code>, que <code>lancer.py</code> écrit à chaque lancement ; le coût, au tarif de l’API, de la sortie de claude.</p>';
     return h;

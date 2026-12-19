@@ -896,10 +896,12 @@
     const r = await post('/api/open', { path: S.doc.path });
     toast(r.error ? 'Impossible de l’ouvrir : ' + r.error : 'Ouvert sur l’ordinateur', r.error ? 'bad' : '');
   }
+  $('open-device').textContent = 'Ouvrir dans ' + window.SM4RT_FINDER;
+  $('open-device').title = 'Montrer le fichier dans ' + window.SM4RT_FINDER;
   $('open-device').onclick = async () => {
     if (!S.doc) return;
     const r = await post('/api/open', { path: S.doc.path, reveal: true });
-    toast(r.error ? 'Impossible de le montrer : ' + r.error : 'Montré dans le Finder', r.error ? 'bad' : '');
+    toast(r.error ? 'Impossible de le montrer : ' + r.error : 'Montré dans ' + window.SM4RT_FINDER, r.error ? 'bad' : '');
   };
   pv.addEventListener('click', e => { if (e.target.closest('[data-act="device"]')) openOnDevice(); });
   addEventListener('keydown', e => {
