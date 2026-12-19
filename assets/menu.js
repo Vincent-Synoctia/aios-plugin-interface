@@ -1,6 +1,5 @@
 /* SM4RT menu: the left menu shared by every page of the socle (the Bureau, the home; the Second cerveau and its Orbes 3D and Disque, Projets, Skills,
-   Connecteurs, Routines, Fichiers, Outbox, and Réglages at the bottom; Vidéos, Jarvis and Bibliothèque stay out of it for now,
-   their pages still answer at their address). A page asks for it with <body data-page="projets"> and this script,
+   Connecteurs, Routines, Fichiers, Outbox, the pages of the plugins, and Réglages at the bottom). A page asks for it with <body data-page="projets"> and this script,
    nothing else. It folds to a narrow rail (kept in this browser, the same for every page), marks the page you are on,
    shows how many files wait for your validation in the Outbox, and refreshes the data (routines, skills, connectors, usage). In the shell's
    frames, a click asks the shell to change tab (message sm4rt-menu); on its own, a page links to the others. The Bureau is
