@@ -102,11 +102,11 @@
       p.innerHTML = tete('AGENTS.md', 'Ton AIOS', [{ t: 'la carte', c: '#2EE6C9' }, { t: pluriel(n.w[0], 'fiche', 'fiches') }]) + chiffres(n)
         + `<p class="p-resume">${pluriel(tri.length, 'domaine ou dossier', 'domaines et dossiers')}, ${fmtN(n.w[0])} fiches. Clique ${S.forme === 'bulles' ? 'une bulle' : 'une galaxie'} pour y entrer : une fiche n’a son nom que dans son dossier.</p>`
         + lignes('Les domaines et les dossiers', tri)
-        + `<div class="p-actions"><button type="button" class="btn primaire" data-edit="AGENTS.md">Ouvrir AGENTS.md</button><button type="button" class="btn" data-finder="AGENTS.md">Ouvrir dans le Finder</button></div>`;
+        + `<div class="p-actions"><button type="button" class="btn primaire" data-edit="AGENTS.md">Ouvrir AGENTS.md</button><button type="button" class="btn" data-finder="AGENTS.md">Ouvrir dans ${window.SM4RT_FINDER}</button></div>`;
       return;
     }
     const v = vrai(n), puces = [{ t: v.ro ? 'domaine' : 'dossier', c: n.col }, { t: pluriel(n.w[0], 'fiche', 'fiches') }];
-    const actions = `<div class="p-actions">${v.ro ? `<button type="button" class="btn primaire" data-edit="${esc(v.ro)}">Ouvrir le routeur</button>` : v.ix ? `<button type="button" class="btn primaire" data-edit="${esc(v.ix)}">Lire l’index</button>` : ''}<button type="button" class="btn" data-finder="${esc(v.c)}">Ouvrir dans le Finder</button></div>`;
+    const actions = `<div class="p-actions">${v.ro ? `<button type="button" class="btn primaire" data-edit="${esc(v.ro)}">Ouvrir le routeur</button>` : v.ix ? `<button type="button" class="btn primaire" data-edit="${esc(v.ix)}">Lire l’index</button>` : ''}<button type="button" class="btn" data-finder="${esc(v.c)}">Ouvrir dans ${window.SM4RT_FINDER}</button></div>`;
     if (!feuille(n)) {
       p.innerHTML = tete(v.ix || v.c + '/', n.n, puces.concat([{ t: pluriel(tri.length, 'dossier', 'dossiers') }])) + chiffres(n)
         + `<p class="p-resume">${esc(n.d || 'Ses fiches sont rangées dans ' + pluriel(tri.length, 'dossier', 'dossiers') + '. Clique un dossier pour y entrer.')}</p>`

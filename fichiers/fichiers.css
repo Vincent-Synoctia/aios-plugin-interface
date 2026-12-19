@@ -54,7 +54,7 @@ body.resizing{cursor:col-resize;user-select:none}
 .row .txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .row .l1,.res .r1{display:flex;align-items:baseline;gap:7px;min-width:0}
 .row .tt{min-width:0;overflow:hidden;text-overflow:ellipsis;color:var(--texte)}
-.fn{flex:0 0 auto;max-width:55%;overflow:hidden;text-overflow:ellipsis;font:400 10px var(--mono);color:var(--texte-pale)}
+.fn{flex:0 1000 auto;min-width:0;max-width:55%;overflow:hidden;text-overflow:ellipsis;font:400 10px var(--mono);color:var(--texte-pale)}
 .row .rs{font-size:11.5px;line-height:1.4;color:var(--texte-pale);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .row.gen{opacity:.55}
 .row.on{background:var(--accent-doux);box-shadow:inset 2px 0 0 var(--accent)}.row.on .ic,.row.on .tt{color:var(--accent)}

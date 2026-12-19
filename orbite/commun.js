@@ -42,7 +42,7 @@ window.SM4RTCommun = (prefixe) => {
   }
   async function finder(chemin) {
     const r = await api('/api/open', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ path: chemin, reveal: true }) });
-    toast(r.error ? r.error : 'Montré dans le Finder : ' + chemin, r.error ? 'mal' : '');
+    toast(r.error ? r.error : 'Montré dans ' + window.SM4RT_FINDER + ' : ' + chemin, r.error ? 'mal' : '');
   }
 
   /* the panel's pieces */
@@ -64,7 +64,7 @@ window.SM4RTCommun = (prefixe) => {
     const liens = (f.sortants.length || f.entrants.length) ? `<div class="p-liens"><span class="etiquette">Liens · ${f.sortants.length + f.entrants.length}</span>${f.sortants.length ? `<div>${f.sortants.map(x => `<button type="button" class="p-lien${x.existe ? '' : ' absent'}" ${x.existe ? `data-lien="${esc(x.chemin)}"` : 'disabled'} title="${esc(x.chemin)}">→ ${esc(x.texte)}</button>`).join('')}</div>` : ''}${f.entrants.length ? `<div>${f.entrants.map(x => `<button type="button" class="p-lien" data-lien="${esc(x.chemin)}" title="${esc(x.texte)}">← ${esc(x.chemin.split('/').pop())}</button>`).join('')}</div>` : ''}</div>` : '';
     p.innerHTML = tete(f.chemin, f.titre, puces)
       + (h.resume ? `<p class="p-resume">${esc(h.resume)}</p>` : '') + lecture + liens
-      + `<div class="p-actions"><button type="button" class="btn primaire" data-edit="${esc(f.chemin)}">Ouvrir dans Fichiers</button><button type="button" class="btn" data-finder="${esc(f.chemin)}">Ouvrir dans le Finder</button><button type="button" class="btn discret" data-liste>${esc(retour || '← La liste du dossier')}</button></div>`;
+      + `<div class="p-actions"><button type="button" class="btn primaire" data-edit="${esc(f.chemin)}">Ouvrir dans Fichiers</button><button type="button" class="btn" data-finder="${esc(f.chemin)}">Ouvrir dans ${window.SM4RT_FINDER}</button><button type="button" class="btn discret" data-liste>${esc(retour || '← La liste du dossier')}</button></div>`;
     const img = p.querySelector('[data-image]'); if (img) img.src = await image(f.chemin);
   }
   /* the page's Apparence panel (night, day, colour), opened by the menu's Réglages */

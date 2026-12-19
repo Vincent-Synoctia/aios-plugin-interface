@@ -1751,6 +1751,32 @@ function filGit(root) {
   return FIL_GIT.promesse;
 }
 
+/* ---- which files really changed in the window: a file Git tracks, unchanged since its last commit, counts at
+   that commit's time, not at its date on disk. A fresh clone (or a socle update) rewrites the dates of every file,
+   and without this the Bureau would show the whole socle as « done today ». null when Git is not there. ---- */
+async function filTouches(root, depuis) {
+  const [statut, journal] = await Promise.all([
+    gitRun(root, ['status', '--porcelain', '-z', '--untracked-files=all']),
+    gitRun(root, ['log', '--since=@' + Math.floor(depuis / 1000), '--format=%x01%ct', '--name-only', '-z']),
+  ]);
+  if (statut == null || journal == null) return null;
+  const sales = new Set();
+  const parts = statut.split('\0');
+  for (let i = 0; i < parts.length; i++) {
+    const e = parts[i]; if (e.length < 4) continue;
+    sales.add(e.slice(3));
+    if (/^[RC]/.test(e)) i++;
+  }
+  const commits = new Map(); let t = 0;
+  for (const x of journal.split('\0')) {
+    const l = x.replace(/^\n+/, '');
+    if (!l) continue;
+    if (l[0] === '\x01') { t = Number(l.slice(1)) * 1000; continue; }
+    if (t && !commits.has(l)) commits.set(l, t);
+  }
+  return { sales, commits };
+}
+
 async function listFil(heures) {
   const root = workspaceRoot();
   if (!root) return { error: 'Aucun workspace défini (config/workspace.json)', items: [] };
@@ -1758,7 +1784,10 @@ async function listFil(heures) {
   /* the session logs: wait a little for a fresh read, never long */
   await Promise.race([filScanner(root), new Promise((r) => setTimeout(r, 1500))]);
   const tous = listFiles().files;
-  const fiches = tous.filter(f => pourMoi(f) && !f.g && f.h && f.m >= depuis && !FIL_HORS.some(x => f.p.startsWith(x))).sort((a, b) => b.m - a.m);
+  const touches = await filTouches(root, depuis);
+  const fiches = tous.filter(f => pourMoi(f) && !f.g && f.h && f.m >= depuis && !FIL_HORS.some(x => f.p.startsWith(x)))
+    .map(f => !touches || touches.sales.has(f.p) ? f : touches.commits.has(f.p) ? { ...f, m: Math.min(f.m, touches.commits.get(f.p)) } : null)
+    .filter(f => f && f.m >= depuis).sort((a, b) => b.m - a.m);
   const items = [];
   for (const f of fiches) {
     const sorte = f.h.source ? 'auto' : 'manuel', dir = path.posix.dirname(f.p), titre = f.t || path.posix.basename(f.p, '.md');
@@ -1806,7 +1835,9 @@ async function listFil(heures) {
   }
   let alertes = null;
   try { const a = JSON.parse(readText(path.join(root, 'journal', 'alertes.json')) || '{}'), v = Object.values(a).sort(); if (v.length) alertes = { n: v.length, depuis: v[0] }; } catch (_) { }
-  const tableau = { attente, sante: { passages24: n24, plantes24, prochaine, sauvegarde, nonEnregistres: await filGit(root), alertes } };
+  /* a backup that was never set up is not a backup that failed: say so plainly, without the red */
+  const sauvegardeEnPlace = (R.routines || []).some(r => /^sauvegarde-(de-nuit|du-soir)/.test(r.cle) && (r.etat === 'en place' || r.ailleurs));
+  const tableau = { attente, sante: { passages24: n24, plantes24, prochaine, sauvegarde, sauvegardeEnPlace, nonEnregistres: await filGit(root), alertes } };
   return { heures: h, maintenant, aujourdhui: dayKey(new Date()), comptes, items: items.slice(0, 400).map(({ dir, ...x }) => x), tableau,
     sessionsLues: FIL_SESSIONS.fin > 0 };
 }
