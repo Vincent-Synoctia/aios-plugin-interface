@@ -1156,19 +1156,26 @@ function skillUsage() {
 async function listSkills() {
   const root = workspaceRoot();
   if (!root) return { error: 'Aucun workspace défini (config/workspace.json)', skills: [], familles: [] };
-  let names = []; try { names = fs.readdirSync(path.join(root, 'skills'), { withFileTypes: true }).filter(e => e.isDirectory() && !e.name.startsWith('.')).map(e => e.name).sort(); } catch (_) { }
+  let names = []; try { names = fs.readdirSync(path.join(root, 'skills'), { withFileTypes: true }).filter(e => (e.isDirectory() || e.isSymbolicLink()) && !e.name.startsWith('.')).map(e => e.name).sort(); } catch (_) { }
   const familles = skillFamilies(root), uses = skillUses(root), socle = await socleSkills(root), usage = skillUsage();
   const skills = [];
   const dispensees = skillsDispensees(root);
+  // Fichiers indexes the actual files, not their aliases under skills/.
+  const realRoot = fs.realpathSync.native(root);
+  const editorPath = target => path.relative(realRoot, target.abs).split(path.sep).join('/');
   for (const id of names) {
-    const rel = 'skills/' + id + '/SKILL.md', abs = path.join(root, rel);
-    let st; try { st = fs.statSync(abs); } catch (_) { continue; }
+    const rel = 'skills/' + id + '/SKILL.md';
+    // Plugin skills may be linked. Apply the same real-path checks as the editor to both files.
+    let target, feedback;
+    try { target = editorTarget(rel); } catch (_) { continue; }
+    try { feedback = editorTarget('skills/' + id + '/feedback.md'); } catch (_) { }
+    const { abs, st } = target;
     const text = readText(abs), h = skillHeader(text), body = text.replace(/^---\r?\n[\s\S]*?\r?\n---[ \t]*(\r?\n|$)/, '');
-    const notes = skillNotes(readText(path.join(root, 'skills', id, 'feedback.md'))), u = usage.rows.get(id);
+    const notes = skillNotes(feedback ? readText(feedback.abs) : ''), u = usage.rows.get(id);
     skills.push({
-      id, nom: h.name || id, chemin: rel, ...splitDescription(h.description || ''), famille: h.famille || '',
+      id, nom: h.name || id, chemin: editorPath(target), ...splitDescription(h.description || ''), famille: h.famille || '',
       origine: socle ? (socle.has(id) ? 'socle' : 'perso') : '', etapes: skillSteps(body), journal: skillJournal(body),
-      retours: notes.attente, faits: notes.faits.length, feedback: fs.existsSync(path.join(root, 'skills', id, 'feedback.md')) ? 'skills/' + id + '/feedback.md' : '',
+      retours: notes.attente, faits: notes.faits.length, feedback: feedback ? editorPath(feedback) : '',
       sert: uses.get(id) || [], lignes: text.replace(/\n$/, '').split(/\r?\n/).length, plafond: SKILL_MAX_LINES, plafondIndex: SKILL_INDEX_LINES, dispensee: dispensees.has(id), m: Math.round(st.mtimeMs),
       usage: u ? { r7: u.runs7 || 0, r30: u.runs30 || 0, tok30: u.tok30 || 0, cout30: u.cost30 || 0, der: u.last || null, jours: u.days || null } : null
     });
