@@ -270,10 +270,10 @@
     if (p) rendu($('point-corps'), p.texte, p.chemin);
     else $('point-corps').innerHTML = '<p class="vide">Pas encore de point du jour. Le rangement l’écrit chaque nuit dans <code>systeme/bureau/points/</code>.</p>';
     const po = d.pointsOuverts || {};
-    $('ouverts-aide').textContent = po.projets ? pluriel(po.projets, 'projet actif', 'projets actifs') : 'Aucun';
+    $('ouverts-aide').textContent = po.projets ? pluriel(po.projets, 'projet ouvert', 'projets ouverts') : 'Aucun projet';
     $('ouverts-ouvrir').hidden = !po.texte; $('ouverts-ouvrir').onclick = () => ouvrir(po.chemin);
     if (po.texte) rendu($('ouverts-corps'), po.texte, po.chemin);
-    else $('ouverts-corps').innerHTML = '<p class="vide">Aucun point ouvert sur un projet actif.</p>';
+    else $('ouverts-corps').innerHTML = '<p class="vide">Aucun point ouvert.</p>';
   }
 
   /* ---------------------------- the page ---------------------------- */

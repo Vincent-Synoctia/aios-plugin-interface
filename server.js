@@ -1358,8 +1358,8 @@ function countQuestions(root) {
 }
 
 /* AIOS: the Bureau (/local/bureau), the home page, the view of the desk: what is on it this morning. The latest point du jour
-   (systeme/bureau/points/, written each night by the tidying), the open points of systeme/bureau/points-ouverts.md without the paused
-   projects (they wait for the weekly review), the questions of the tidying, the comments left on fiches, how many
+   (systeme/bureau/points/, written each night by the tidying), the open points of systeme/bureau/points-ouverts.md with its project list,
+   the questions of the tidying, the comments left on fiches, how many
    files wait in the Outbox, the projects under way, and the fiches not validated yet (what is done is put away: it
    is not on the desk). Read only: nothing here writes. */
 const BUREAU_HORS = ['archives/', 'systeme/', 'skills/', 'interface/', 'journal/', 'memory/', 'projets/', 'vues/', 'outbox/', 'plugins/', 'inbox/'];
@@ -1375,7 +1375,10 @@ function bureauDuJour() {
     if (n) point = { date: n.slice(0, 10), chemin: BUREAU_REL + '/points/' + n, texte: corps(readText(path.join(root, ...BUREAU_REL.split('/'), 'points', n))) };
   } catch (_) { }
   const parties = corps(readText(path.join(root, ...BUREAU_REL.split('/'), 'points-ouverts.md'))).split(/^(?=## )/m).filter(p => p.startsWith('## ') && !/pause/i.test(p.split('\n')[0]));
+  // points_ouverts.py writes one bullet per project. Keep the heading-based format as a fallback.
+  const liste = parties.find(p => p.split('\n')[0].trim() === '## Projets');
   const actifs = parties.find(p => /actifs/i.test(p.split('\n')[0])) || '';
+  const nbProjets = liste ? (liste.match(/^- \S/gm) || []).length : (actifs.match(/^### /gm) || []).length;
   let commentaires = []; try { commentaires = readNotes(); } catch (_) { }
   let outbox = 0; try { outbox = listOutbox().entrees.length; } catch (_) { }
   /* the projects under way (« Tes projets »): the projets plugin gives them; without it, null, and the Bureau hides the part */
@@ -1401,7 +1404,7 @@ function bureauDuJour() {
     }).sort((a, b) => b.maj.localeCompare(a.maj) || b.m - a.m);
   } catch (_) { }
   return { aujourdhui: dayKey(new Date()), point,
-    pointsOuverts: { chemin: BUREAU_REL + '/points-ouverts.md', texte: parties.join('\n').trim(), projets: (actifs.match(/^### /gm) || []).length },
+    pointsOuverts: { chemin: BUREAU_REL + '/points-ouverts.md', texte: parties.join('\n').trim(), projets: nbProjets },
     questions: countQuestions(root), commentaires: commentaires.map(c => ({ fiche: c.fiche || '' })), outbox, projets, enPause, enCours };
 }
 
